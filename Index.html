@@ -1,0 +1,3300 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistem Pengurusan Asrama - SMK Air Kuning</title>
+  <style>
+    :root {
+      --ink: #15221d;
+      --muted: #65736d;
+      --line: #dce4df;
+      --paper: #f5f7f4;
+      --white: #ffffff;
+      --green: #176b4d;
+      --green-soft: #e6f2ec;
+      --gold: #d4a62a;
+      --gold-soft: #fbf3da;
+      --red: #b5443c;
+      --red-soft: #fbe9e7;
+      --blue: #276da8;
+      --blue-soft: #e7f0f8;
+      --shadow: 0 12px 32px rgba(21, 34, 29, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+    }
+    .sidebar {
+      background: #123d30;
+      color: white;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px;
+    }
+    .crest {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 2px solid rgba(255,255,255,.65);
+      border-radius: 8px;
+      font-weight: 800;
+      color: #ffe7a0;
+    }
+    .brand strong { display: block; font-size: 14px; }
+    .brand span { font-size: 12px; color: rgba(255,255,255,.65); }
+    .nav-label {
+      margin: 0 10px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      color: rgba(255,255,255,.46);
+    }
+    .nav { display: grid; gap: 4px; }
+    .nav button {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: rgba(255,255,255,.76);
+      padding: 10px 12px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+    .nav button:hover, .nav button.active {
+      background: rgba(255,255,255,.11);
+      color: white;
+    }
+    .nav button.hidden { display: none; }
+    .nav-icon {
+      width: 21px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .sidebar-foot {
+      margin-top: auto;
+      border-top: 1px solid rgba(255,255,255,.14);
+      padding: 16px 8px 0;
+      font-size: 12px;
+      color: rgba(255,255,255,.65);
+      line-height: 1.5;
+    }
+    main { min-width: 0; }
+    .topbar {
+      height: 76px;
+      padding: 0 28px;
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .page-heading h1 { font-size: 21px; margin: 0; }
+    .page-heading p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .top-actions { display: flex; gap: 10px; align-items: center; }
+    .role-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+    }
+    .role-picker label { font-size: 11px; color: var(--muted); }
+    .role-picker select { border: 0; outline: 0; color: var(--ink); font-weight: 700; }
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: var(--green);
+      font-weight: 700;
+    }
+    .content { padding: 28px; max-width: 1500px; margin: 0 auto; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .hero {
+      background: #153e32;
+      color: white;
+      padding: 26px 28px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      box-shadow: var(--shadow);
+    }
+    .hero h2 { font-size: 26px; margin: 0 0 6px; }
+    .hero p { margin: 0; color: rgba(255,255,255,.72); }
+    .hero-date { text-align: right; min-width: 200px; }
+    .hero-date strong { font-size: 24px; display: block; color: #ffe7a0; }
+    .hero-date span { font-size: 12px; color: rgba(255,255,255,.7); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .stat {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      min-width: 0;
+    }
+    .stat-top { display: flex; justify-content: space-between; gap: 12px; }
+    .stat span { color: var(--muted); font-size: 12px; }
+    .stat strong { display: block; font-size: 27px; margin-top: 8px; }
+    .stat small { display: block; margin-top: 8px; color: var(--green); }
+    .stat-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 800;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1.35fr .85fr; gap: 18px; }
+    .panel {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 5px 18px rgba(21,34,29,.035);
+      min-width: 0;
+    }
+    .panel-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .panel-head h3 { margin: 0; font-size: 15px; }
+    .panel-body { padding: 18px; }
+    .btn {
+      border: 0;
+      padding: 9px 13px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--green);
+      color: white;
+    }
+    .btn.secondary { background: white; color: var(--ink); border: 1px solid var(--line); }
+    .btn.danger { background: var(--red); }
+    .btn:disabled { opacity: .42; cursor: not-allowed; }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 8px; }
+    .search {
+      width: min(320px, 42vw);
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: white;
+    }
+    .filter {
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: white;
+      color: var(--ink);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th {
+      color: var(--muted);
+      text-align: left;
+      padding: 11px 12px;
+      background: #f8faf8;
+      border-bottom: 1px solid var(--line);
+      font-weight: 700;
+    }
+    td { padding: 12px; border-bottom: 1px solid #edf1ee; }
+    tr:last-child td { border-bottom: 0; }
+    .person { display: flex; align-items: center; gap: 9px; }
+    .person-badge {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 800;
+    }
+    .badge {
+      display: inline-block;
+      padding: 5px 8px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .badge.green { color: var(--green); background: var(--green-soft); }
+    .badge.gold { color: #806315; background: var(--gold-soft); }
+    .badge.red { color: var(--red); background: var(--red-soft); }
+    .badge.blue { color: var(--blue); background: var(--blue-soft); }
+    .list { display: grid; gap: 2px; }
+    .list-item {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid #edf1ee;
+    }
+    .list-item:last-child { border-bottom: 0; }
+    .list-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      background: var(--gold-soft);
+      color: #806315;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+    .list-item strong { display: block; font-size: 12px; }
+    .list-item span { font-size: 11px; color: var(--muted); }
+    .page-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .page-title h2 { margin: 0 0 4px; font-size: 22px; }
+    .page-title p { margin: 0; font-size: 12px; color: var(--muted); }
+    .room-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .room {
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 7px;
+      padding: 15px;
+    }
+    .room-head { display: flex; justify-content: space-between; align-items: center; }
+    .room h4 { margin: 0; font-size: 15px; }
+    .room p { margin: 6px 0 12px; color: var(--muted); font-size: 11px; }
+    .beds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .bed { height: 7px; background: var(--green); border-radius: 2px; }
+    .bed.empty { background: #dbe2de; }
+    .progress {
+      width: 100%;
+      height: 7px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #e9eeeb;
+      margin-top: 10px;
+    }
+    .progress i { display: block; height: 100%; background: var(--green); }
+    .access-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .access-card { border: 1px solid var(--line); border-radius: 7px; padding: 16px; }
+    .access-card h4 { margin: 0 0 10px; }
+    .access-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .access-card li { font-size: 11px; color: var(--muted); }
+    .access-card li::before { content: "✓"; color: var(--green); font-weight: 800; margin-right: 7px; }
+    .notice {
+      padding: 14px;
+      border-left: 4px solid var(--gold);
+      background: var(--gold-soft);
+      border-radius: 4px;
+      font-size: 12px;
+      color: #5d4b19;
+      margin-bottom: 16px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 54px 20px;
+      color: var(--muted);
+    }
+    .empty-state strong { display: block; color: var(--ink); margin-bottom: 6px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12,24,19,.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(520px, 100%);
+      background: white;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+    .modal-head, .modal-foot {
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+    }
+    .modal-foot { border: 0; border-top: 1px solid var(--line); justify-content: flex-end; gap: 8px; }
+    .modal-head h3 { margin: 0; font-size: 16px; }
+    .close { border: 0; background: transparent; font-size: 20px; color: var(--muted); }
+    .form { padding: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { display: grid; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .field input, .field select, .field textarea {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px;
+      width: 100%;
+      background: white;
+    }
+    .mobile-menu { display: none; }
+    .prototype-note {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      padding: 8px 11px;
+      background: #15221d;
+      color: white;
+      border-radius: 5px;
+      font-size: 10px;
+      z-index: 30;
+      box-shadow: var(--shadow);
+    }
+    @media (max-width: 1000px) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+      .room-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .access-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 720px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        z-index: 40;
+        width: 248px;
+        transform: translateX(-100%);
+        transition: transform .2s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu { display: grid; place-items: center; border: 0; background: transparent; font-size: 22px; }
+      .topbar { height: auto; min-height: 70px; padding: 12px 16px; }
+      .page-heading { display: none; }
+      .content { padding: 18px 14px 60px; }
+      .hero { align-items: flex-start; flex-direction: column; }
+      .hero-date { text-align: left; }
+      .stats, .room-grid, .access-grid { grid-template-columns: 1fr; }
+      .toolbar { align-items: stretch; flex-direction: column; }
+      .toolbar-left, .toolbar-right { flex-wrap: wrap; }
+      .search { width: 100%; }
+      .panel { overflow-x: auto; }
+      table { min-width: 720px; }
+      .form { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .role-picker label { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="crest">SA</div>
+        <div><strong>Asrama Sekolah</strong><span>Portal Pengurusan</span></div>
+      </div>
+      <div>
+        <div class="nav-label">UTAMA</div>
+        <nav class="nav" id="nav">
+          <button class="active" data-screen="dashboard" data-roles="semua"><span class="nav-icon">⌂</span> Papan Pemuka</button>
+          <button data-screen="penghuni" data-roles="admin,warden"><span class="nav-icon">P</span> Penghuni</button>
+          <button data-screen="bilik" data-roles="admin,warden"><span class="nav-icon">B</span> Blok & Bilik</button>
+          <button data-screen="pergerakan" data-roles="semua"><span class="nav-icon">K</span> Keluar Masuk</button>
+          <button data-screen="aduan" data-roles="semua"><span class="nav-icon">A</span> Aduan Kerosakan</button>
+		  <button data-screen="kehadiran" data-roles="admin,warden"><span class="nav-icon">KH</span> Kehadiran</button>
+          <button data-screen="disiplin" data-roles="admin,warden,pelajar,penjaga"><span class="nav-icon">D</span> Disiplin</button>
+          <button data-screen="bayaran" data-roles="admin,pelajar,penjaga"><span class="nav-icon">RM</span> Bayaran Asrama</button>
+          <button data-screen="notis" data-roles="semua"><span class="nav-icon">N</span> Pengumuman</button>
+        </nav>
+      </div>
+      <div>
+        <div class="nav-label">PENTADBIRAN</div>
+        <nav class="nav">
+          <button data-screen="akses" data-roles="admin"><span class="nav-icon">S</span> Pengguna & Akses</button>
+        </nav>
+      </div>
+      <div class="sidebar-foot">
+        <strong id="sideRole">Pentadbir Sistem</strong><br>
+        <span id="sideName">Pn. Noraini Ahmad</span>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Buka menu">☰</button>
+        <div class="page-heading">
+          <h1 id="topTitle">Papan Pemuka</h1>
+          <p>Sistem Pengurusan Asrama Sekolah</p>
+        </div>
+        <div class="top-actions">
+          <div class="role-picker">
+            <label for="roleSelect">Paparan peranan</label>
+            <select id="roleSelect">
+              <option value="admin">Pentadbir</option>
+              <option value="warden">Warden</option>
+              <option value="pelajar">Pelajar</option>
+              <option value="penjaga">Ibu bapa / Penjaga</option>
+              <option value="sokongan">Kakitangan Sokongan</option>
+            </select>
+          </div>
+          <div class="avatar" id="avatar">NA</div>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- DASHBOARD -->
+        <section class="screen active" id="dashboard">
+          <div class="hero">
+            <div>
+              <h2 id="welcomeTitle">Selamat datang, Pn. Noraini</h2>
+              <p id="welcomeText">Ringkasan operasi semua blok asrama pada hari ini.</p>
+            </div>
+            <div class="hero-date"><strong id="tarikhHari">28 Julai 2026</strong><span>Selasa · 8:15 pagi</span></div>
+          </div>
+          <div class="stats">
+            <div class="stat"><div class="stat-top"><div><span>Jumlah penghuni</span><strong id="statTotal">98</strong></div><div class="stat-icon">P</div></div><small>96% kapasiti digunakan</small></div>
+            <div class="stat"><div class="stat-top"><div><span>Bilik tersedia</span><strong>12</strong></div><div class="stat-icon">B</div></div><small>Daripada 118 bilik</small></div>
+            <div class="stat"><div class="stat-top"><div><span>Belum kembali</span><strong>7</strong></div><div class="stat-icon">K</div></div><small style="color:var(--red)">Perlu semakan warden</small></div>
+            <div class="stat"><div class="stat-top"><div><span>Aduan aktif</span><strong>14</strong></div><div class="stat-icon">A</div></div><small>3 berkeutamaan tinggi</small></div>
+          </div>
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-head"><h3>Aktiviti keluar masuk terkini</h3><button class="btn secondary" data-go="pergerakan">Lihat semua</button></div>
+              <div class="panel-body">
+                <table>
+                  <thead><tr><th>Pelajar</th><th>Tujuan</th><th>Masa</th><th>Status</th></tr></thead>
+                  <tbody id="dashboardPergerakan">
+                    <tr><td colspan="4" style="text-align:center; color:var(--muted)">Memuatkan...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>Tindakan diperlukan</h3><span class="badge red">5 perkara</span></div>
+              <div class="panel-body list">
+                <div class="list-item"><div class="list-dot">1</div><div><strong>Semak permohonan bermalam</strong><span>8 permohonan menunggu kelulusan</span></div><span>Hari ini</span></div>
+                <div class="list-item"><div class="list-dot">2</div><div><strong>Aduan paip bocor</strong><span>Blok Puteri · Aras 2</span></div><span>Segera</span></div>
+                <div class="list-item"><div class="list-dot">3</div><div><strong>Pengesahan bayaran</strong><span>17 transaksi belum disahkan</span></div><span>2 hari</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PENGHUNI -->
+        <section class="screen" id="penghuni">
+          <div class="page-title"><div><h2>Pengurusan Penghuni</h2><p>Rekod pelajar, penjaga dan penempatan asrama.</p></div><button class="btn admin-write" data-modal="pelajarModal">+ Daftar pelajar</button></div>
+          <div class="toolbar">
+            <div class="toolbar-left"><input class="search" placeholder="Cari nama atau nombor matrik"><select class="filter"><option>Semua blok</option><option>Blok Putera</option><option>Blok Puteri</option></select></div>
+            <div class="toolbar-right"><button class="btn secondary">Eksport senarai</button></div>
+          </div>
+          <div class="panel">
+            <table>
+              <thead><tr><th>Nama pelajar</th><th>Tingkatan</th><th>Penempatan</th><th>Penjaga</th><th>Status</th><th>Tindakan</th></tr></thead>
+              <tbody id="pelajarTableBody">
+                <tr><td colspan="6" style="text-align:center; padding:20px;">⏳ Memuatkan data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- BLOK & BILIK -->
+        <section class="screen" id="bilik">
+		  <div class="page-title">
+			<div>
+			  <h2>Blok & Bilik</h2>
+			  <p>Pantau kapasiti dan penempatan penghuni asrama.</p>
+			</div>
+			<button class="btn secondary" onclick="loadBilik()"> Refresh</button>
+		  </div>
+
+		  <!-- Summary Cards -->
+		  <div class="stats">
+			<div class="stat">
+			  <div class="stat-top">
+				<div><span>Aspura (Lelaki)</span><strong id="statAspuraBilik">13 bilik</strong></div>
+				<div class="stat-icon" style="background: var(--blue-soft); color: var(--blue);">♂</div>
+			  </div>
+			  <small><span id="statAspuraKatil">0/104</span> katil digunakan</small>
+			</div>
+			<div class="stat">
+			  <div class="stat-top">
+				<div><span>Aspuri (Perempuan)</span><strong id="statAspuriBilik">13 bilik</strong></div>
+				<div class="stat-icon" style="background: var(--red-soft); color: var(--red);">♀</div>
+			  </div>
+			  <small><span id="statAspuriKatil">0/66</span> katil digunakan (2 ditutup)</small>
+			</div>
+			<div class="stat">
+			  <div class="stat-top">
+				<div><span>Jumlah Kapasiti</span><strong>182</strong></div>
+				<div class="stat-icon">🛏️</div>
+			  </div>
+			  <small>26 bilik keseluruhan</small>
+			</div>
+			<div class="stat">
+			  <div class="stat-top">
+				<div><span>Penggunaan</span><strong id="statPenggunaan">54%</strong></div>
+				<div class="stat-icon">📊</div>
+			  </div>
+			  <small>98 daripada 182 katil</small>
+			</div>
+		  </div>
+
+		  <!-- Filter -->
+		  <div class="toolbar">
+			<div class="toolbar-left">
+			  <select class="filter" id="filterBlok" onchange="filterBilik()">
+				<option value="semua">Semua Blok</option>
+				<option value="ASPURA">Aspura (Lelaki)</option>
+				<option value="ASPURI">Aspuri (Perempuan)</option>
+			  </select>
+			  <select class="filter" id="filterAras" onchange="filterBilik()">
+				<option value="semua">Semua Aras</option>
+				<option value="Atas">Aras Atas</option>
+				<option value="Bawah">Aras Bawah</option>
+			  </select>
+			  <select class="filter" id="filterStatus" onchange="filterBilik()">
+				<option value="semua">Semua Status</option>
+				<option value="Aktif">Aktif</option>
+				<option value="Hampir Penuh">Hampir Penuh</option>
+				<option value="Penuh">Penuh</option>
+				<option value="Ditutup">Ditutup</option>
+			  </select>
+			</div>
+		  </div>
+
+		  <!-- Grid Bilik -->
+		  <div class="room-grid" id="bilikGrid">
+			<div style="grid-column: 1/-1; text-align:center; padding:40px; color:var(--muted)">
+			  ⏳ Memuatkan data bilik...
+			</div>
+		  </div>
+		</section>
+
+        <!-- PERGERAKAN -->
+        <section class="screen" id="pergerakan">
+          <div class="page-title"><div><h2>Keluar Masuk</h2><p>Permohonan keluar, pulang bermalam dan rekod kepulangan.</p></div><button class="btn" data-modal="keluarModal">+ Permohonan keluar</button></div>
+          <div class="stats">
+            <div class="stat"><span>Dalam asrama</span><strong id="statDalam">-</strong><small>Pelajar di dalam asrama</small></div>
+            <div class="stat"><span>Keluar Diluluskan</span><strong id="statKeluar">-</strong><small>Hari ini</small></div>
+            <div class="stat"><span>Menunggu Kelulusan</span><strong id="statMenunggu">-</strong><small>Perlu tindakan</small></div>
+            <div class="stat"><span>Lewat Kembali</span><strong id="statLewat">-</strong><small style="color:var(--red)">Perlu semakan warden</small></div>
+          </div>
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <input class="search" id="searchPergerakan" placeholder="Cari nama pelajar atau ID...">
+              <select class="filter" id="filterJenis">
+                <option value="semua">Semua Jenis</option>
+                <option value="Outing Hujung Minggu">Outing Hujung Minggu</option>
+                <option value="Keluar Khas ke Bandar">Keluar Khas ke Bandar</option>
+                <option value="Balik Bermalam - Kecemasan">Balik Bermalam (Kecemasan)</option>
+                <option value="Balik Bermalam - Bersebab">Balik Bermalam (Bersebab)</option>
+                <option value="Minggu Balik Kampung">Minggu Balik Kampung</option>
+              </select>
+            </div>
+            <div class="toolbar-right"><button class="btn secondary" onclick="loadPergerakan()">🔄 Refresh</button></div>
+          </div>
+          <div class="panel">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pelajar</th>
+                  <th>Jenis</th>
+                  <th>Tarikh keluar</th>
+                  <th>Jangka kembali</th>
+                  <th>Masuk sebenar</th>
+                  <th>Status</th>
+                  <th>Tindakan</th>
+                </tr>
+              </thead>
+              <tbody id="pergerakanTableBody">
+                <tr><td colspan="7" style="text-align:center; padding:20px;">⏳ Memuatkan data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ADUAN -->
+        <section class="screen" id="aduan">
+		  <div class="page-title">
+			<div>
+			  <h2>Aduan Kerosakan</h2>
+			  <p>Lapor dan pantau kerja penyelenggaraan kemudahan asrama (Perkara 10).</p>
+			</div>
+			<button class="btn" data-modal="aduanModal">+ Buat Aduan</button>
+		  </div>
+
+		  <div class="stats">
+			<div class="stat"><span>Aduan Baru</span><strong id="statAduanBaru">0</strong><small style="color:var(--red)">Perlu tindakan</small></div>
+			<div class="stat"><span>Sedang Diperbaiki</span><strong id="statAduanProses">0</strong><small>Dalam proses</small></div>
+			<div class="stat"><span>Selesai</span><strong id="statAduanSelesai">0</strong><small>Telok dibaiki</small></div>
+			<div class="stat"><span>Jumlah Aduan</span><strong id="statAduanTotal">0</strong><small>Semua rekod</small></div>
+		  </div>
+
+		  <div class="panel">
+			<table>
+			  <thead>
+				<tr>
+				  <th>ID</th>
+				  <th>Tarikh</th>
+				  <th>Pengadu</th>
+				  <th>Lokasi</th>
+				  <th>Butiran</th>
+				  <th>Gambar</th>
+				  <th>Status</th>
+				  <th>Tindakan</th>
+				</tr>
+			  </thead>
+			  <tbody id="aduanTableBody">
+				<tr><td colspan="8" style="text-align:center; padding:20px;">⏳ Memuatkan data...</td></tr>
+			  </tbody>
+			</table>
+		  </div>
+		</section>
+
+		<!--KEHADIRAN-->
+		<section class="screen" id="kehadiran">
+		  <div class="page-title">
+			<div>
+			  <h2>Kehadiran</h2>
+			  <p>Rekod kehadiran untuk sebarang aktiviti asrama (Roll Call, Prep, SisKA, Latihan, dll).</p>
+			</div>
+			<button class="btn admin-write" data-modal="kehadiranModal">📋 Rekod Kehadiran</button>
+		  </div>
+
+		  <div class="stats">
+			<div class="stat">
+			  <span>Hadir</span>
+			  <strong id="statHadir" style="color:var(--green)">0</strong>
+			  <small>Sesi terkini</small>
+			</div>
+			<div class="stat">
+			  <span>Tidak Hadir</span>
+			  <strong id="statTidakHadir" style="color:var(--red)">0</strong>
+			  <small>Perlu tindakan</small>
+			</div>
+			<div class="stat">
+			  <span>MC / Izin</span>
+			  <strong id="statMC" style="color:var(--gold)">0</strong>
+			  <small>Dengan sebab</small>
+			</div>
+			<div class="stat">
+			  <span>Jumlah Rekod</span>
+			  <strong id="statKehadiranTotal">0</strong>
+			  <small>Semua sesi</small>
+			</div>
+		  </div>
+
+		  <div class="toolbar">
+			<div class="toolbar-left">
+			  <input class="search" id="searchKehadiran" placeholder="Cari nama pelajar..." oninput="filterKehadiran()">
+			  <select class="filter" id="filterSesiKehadiran" onchange="filterKehadiran()">
+				<option value="semua">Semua Sesi</option>
+				<option value="Pagi">Pagi</option>
+				<option value="Malam">Malam</option>
+			  </select>
+			  <select class="filter" id="filterTujuanKehadiran" onchange="filterKehadiran()">
+				<option value="semua">Semua Tujuan</option>
+				<option value="Roll Call">Roll Call</option>
+				<option value="Persiapan SisKA">Persiapan SisKA</option>
+				<option value="Pemeriksaan Prep">Pemeriksaan Prep</option>
+				<option value="Aktiviti Sekolah">Aktiviti Sekolah</option>
+				<option value="Latihan Pasukan">Latihan Pasukan</option>
+				<option value="Pemeriksaan Kebersihan">Pemeriksaan Kebersihan</option>
+			  </select>
+			</div>
+			<div class="toolbar-right">
+			  <button class="btn secondary" onclick="loadKehadiran()">🔄 Refresh</button>
+			</div>
+		  </div>
+
+		  <div class="panel">
+			<table>
+			  <thead>
+				<tr>
+				  <th>ID</th>
+				  <th>Tarikh</th>
+				  <th>Sesi</th>
+				  <th>Pelajar</th>
+				  <th>Status</th>
+				  <th>Tujuan</th>
+				  <th>Dicatat Oleh</th>
+				</tr>
+			  </thead>
+			  <tbody id="kehadiranTableBody">
+				<tr><td colspan="7" style="text-align:center; padding:20px;">⏳ Memuatkan data...</td></tr>
+			  </tbody>
+			</table>
+		  </div>
+		</section>
+
+        <!-- DISIPLIN -->
+        <section class="screen" id="disiplin">
+		  <div class="page-title">
+			<div>
+			  <h2>Rekod Disiplin</h2>
+			  <p>Sistem merit dan demerit pelajar asrama (Perkara 11).</p>
+			</div>
+			<button class="btn admin-write" data-modal="disiplinModal">+ Rekod Kes</button>
+		  </div>
+
+		  <div class="stats">
+			<div class="stat">
+			  <div class="stat-top">
+				<div><span>Jumlah Merit</span><strong id="statMerit" style="color:var(--green)">0</strong></div>
+				<div class="stat-icon" style="background:var(--green-soft);color:var(--green)">+</div>
+			  </div>
+			  <small>Pencapaian positif</small>
+			</div>
+			<div class="stat">
+			  <div class="stat-top">
+				<div><span>Jumlah Demerit</span><strong id="statDemerit" style="color:var(--red)">0</strong></div>
+				<div class="stat-icon" style="background:var(--red-soft);color:var(--red)">-</div>
+			  </div>
+			  <small>Kesalahan direkod</small>
+			</div>
+			<div class="stat">
+			  <div class="stat-top">
+				<div><span>Pelajar Terbaik</span><strong id="statTerbaik">-</strong></div>
+				<div class="stat-icon" style="background:var(--gold-soft);color:#806315"></div>
+			  </div>
+			  <small>Mata merit tertinggi</small>
+			</div>
+			<div class="stat">
+			  <div class="stat-top">
+				<div><span>Perlu Tindakan</span><strong id="statTindakan" style="color:var(--red)">0</strong></div>
+				<div class="stat-icon">⚠</div>
+			  </div>
+			  <small>Demerit ≥ 20 mata</small>
+			</div>
+		  </div>
+
+		  <div class="toolbar">
+			<div class="toolbar-left">
+			  <input class="search" id="searchDisiplin" placeholder="Cari nama pelajar..." oninput="filterDisiplin()">
+			  <select class="filter" id="filterKategoriDisiplin" onchange="filterDisiplin()">
+				<option value="semua">Semua Kategori</option>
+				<option value="Merit">Merit</option>
+				<option value="Demerit">Demerit</option>
+			  </select>
+			</div>
+			<div class="toolbar-right">
+			  <button class="btn secondary" onclick="loadDisiplin()">🔄 Refresh</button>
+			</div>
+		  </div>
+
+		  <div class="panel">
+			<table>
+			  <thead>
+				<tr>
+				  <th>ID</th>
+				  <th>Tarikh</th>
+				  <th>Pelajar</th>
+				  <th>Jenis</th>
+				  <th>Kesalahan/Amalan</th>
+				  <th>Markah</th>
+				  <th>Tindakan Susulan</th>
+				  <th>Pelapor</th>
+				</tr>
+			  </thead>
+			  <tbody id="disiplinTableBody">
+				<tr><td colspan="8" style="text-align:center; padding:20px;">⏳ Memuatkan data...</td></tr>
+			  </tbody>
+			</table>
+		  </div>
+		</section>
+
+        <!-- BAYARAN -->
+        <section class="screen" id="bayaran">
+		  <div class="page-title">
+			<div>
+			  <h2>Bayaran Asrama</h2>
+			  <p>Pemantauan yuran makan asrama (Perkara 9).</p>
+			</div>
+			<button class="btn admin-write" data-modal="bayaranModal">+ Rekod Bayaran</button>
+		  </div>
+
+		  <div class="stats">
+			<div class="stat">
+			  <span>Jumlah Kutipan</span>
+			  <strong id="statKutipan" style="color:var(--green)">RM0</strong>
+			  <small>Kutipan semasa</small>
+			</div>
+			<div class="stat">
+			  <span>Jumlah Tertangguh</span>
+			  <strong id="statTertangguh" style="color:var(--red)">RM0</strong>
+			  <small>Baki belum selesai</small>
+			</div>
+			<div class="stat">
+			  <span>Bayar Penuh</span>
+			  <strong id="statBayarPenuh" style="color:var(--green)">0</strong>
+			  <small>Pelajar selesai</small>
+			</div>
+			<div class="stat">
+			  <span>Belum Bayar</span>
+			  <strong id="statBelumBayar" style="color:var(--red)">0</strong>
+			  <small>Perlu tindakan</small>
+			</div>
+		  </div>
+
+		  <div class="toolbar">
+			<div class="toolbar-left">
+			  <div style="display:flex; gap:8px;">
+				  <input class="search" id="searchBayaran" placeholder="Cari ID Pelajar..." onkeypress="if(event.key==='Enter') carianBayaran()">
+				  <button class="btn secondary" onclick="carianBayaran()">🔍 Cari</button>
+				</div>
+			</div>
+			<div class="toolbar-right">
+			  <button class="btn secondary" onclick="loadBayaran()">🔄 Refresh</button>
+			</div>
+		  </div>
+
+		  <!-- Paparan Umum -->
+		  <div id="paparanUmum">
+			<div class="panel">
+			  <table>
+				<thead>
+				  <tr>
+					<th>ID Pelajar</th>
+					<th>Nama</th>
+					<th>Jumlah Setahun</th>
+					<th>Sudah Bayar</th>
+					<th>Baki</th>
+					<th>Status</th>
+				  </tr>
+				</thead>
+				<tbody id="bayaranTableBody">
+				  <tr><td colspan="7" style="text-align:center; padding:20px;">⏳ Memuatkan data...</td></tr>
+				</tbody>
+			  </table>
+			</div>
+		  </div>
+
+		  <!-- Paparan Individu (sembunyi default) -->
+		  <div id="paparanIndividu" style="display:none;">
+			<button class="btn secondary" onclick="kembaliKePaparanUmum()" style="margin-bottom:16px;">← Kembali ke Senarai</button>
+			<div id="maklumatIndividu"></div>
+		  </div>
+		</section>
+
+        <!-- NOTIS -->
+        <section class="screen" id="notis">
+          <div class="page-title"><div><h2>Pengumuman</h2><p>Notis rasmi kepada warga asrama dan penjaga.</p></div><button class="btn admin-write">+ Terbitkan notis</button></div>
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-head"><h3>Notis terkini</h3><span class="badge blue">3 baharu</span></div>
+              <div class="panel-body list">
+                <div class="list-item"><div class="list-dot">N</div><div><strong>Pemeriksaan kebersihan mingguan</strong><span>Semua pelajar · 29 Julai 2026, 3:00 petang</span></div><span class="badge red">Penting</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- AKSES -->
+        <section class="screen" id="akses">
+          <div class="page-title"><div><h2>Pengguna & Kawalan Akses</h2><p>Tetapkan peranan dan kebenaran berdasarkan tanggungjawab.</p></div><button class="btn">+ Jemput pengguna</button></div>
+          <div class="notice">Prinsip akses minimum: setiap pengguna hanya melihat data dan tindakan yang diperlukan untuk tugas mereka.</div>
+          <div class="panel">
+            <div class="panel-head"><h3>Ringkasan peranan</h3></div>
+            <div class="panel-body access-grid">
+              <div class="access-card"><h4>Pentadbir</h4><ul><li>Semua tetapan dan pengguna</li><li>Rekod pelajar dan bilik</li><li>Laporan kewangan</li></ul></div>
+              <div class="access-card"><h4>Warden</h4><ul><li>Penghuni dan penempatan</li><li>Kelulusan keluar masuk</li><li>Disiplin dan kehadiran</li></ul></div>
+              <div class="access-card"><h4>Pelajar</h4><ul><li>Profil dan penempatan sendiri</li><li>Permohonan keluar</li><li>Aduan sendiri</li></ul></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL PELAJAR -->
+  <div class="modal-backdrop" id="pelajarModal">
+    <div class="modal">
+      <div class="modal-head"><h3>Daftar Pelajar Baharu</h3><button class="close" data-close>×</button></div>
+      <div class="form">
+        <div class="field full"><label>Nama penuh</label><input placeholder="Nama seperti dalam rekod sekolah"></div>
+        <div class="field"><label>Nombor matrik</label><input placeholder="Contoh: A260250"></div>
+        <div class="field"><label>Tingkatan</label><select><option>Tingkatan 1</option><option>Tingkatan 2</option><option>Tingkatan 3</option><option>Tingkatan 4</option><option>Tingkatan 5</option></select></div>
+        <div class="field"><label>Blok</label><select><option>Putera A</option><option>Putera B</option><option>Puteri A</option><option>Puteri B</option></select></div>
+        <div class="field"><label>Bilik</label><select><option>A-202 · 1 kosong</option><option>A-205 · 2 kosong</option></select></div>
+      </div>
+      <div class="modal-foot"><button class="btn secondary" data-close>Batal</button><button class="btn" data-save>Simpan rekod</button></div>
+    </div>
+  </div>
+
+  <!-- MODAL KELUAR -->
+  <div class="modal-backdrop" id="keluarModal">
+    <div class="modal">
+      <div class="modal-head"><h3>Permohonan Keluar Asrama</h3><button class="close" data-close>×</button></div>
+      <div class="form">
+        <div class="field full">
+          <label>Pilih Pelajar</label>
+          <select id="pilihPelajar"><option value="">-- Pilih Pelajar --</option></select>
+        </div>
+        <div class="field full">
+          <label>Jenis Permohonan</label>
+          <select id="jenisPermohonan">
+            <option value="Outing Hujung Minggu">Outing Hujung Minggu (AutoLulus)</option>
+            <option value="Keluar Khas ke Bandar">Keluar Khas ke Bandar (Perlu Kelulusan)</option>
+            <option value="Balik Bermalam - Kecemasan">Balik Bermalam - Kecemasan (AutoLulus)</option>
+            <option value="Balik Bermalam - Bersebab">Balik Bermalam - Bersebab (Perlu Kelulusan)</option>
+            <option value="Minggu Balik Kampung">Minggu Balik Kampung (AutoLulus)</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Sebab Keluar</label>
+          <textarea id="sebabKeluar" rows="2" placeholder="Contoh: Rawatan klinik..."></textarea>
+        </div>
+        <div class="field full">
+          <label>Destinasi</label>
+          <input type="text" id="destinasi" placeholder="Contoh: Klinik Kampar">
+        </div>
+        <div class="field">
+          <label>Masa Keluar</label>
+          <input type="datetime-local" id="masaKeluar">
+        </div>
+        <div class="field">
+          <label>Jangka Masa Masuk</label>
+          <input type="datetime-local" id="masaJangkaMasuk">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn secondary" data-close>Batal</button>
+        <button class="btn" onclick="hantarPermohonan()">Hantar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ADUAN -->
+  <div class="modal-backdrop" id="aduanModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Buat Aduan Kerosakan</h3>
+      <button class="close" data-close>×</button>
+    </div>
+    <div class="form">
+      <div class="field full">
+        <label>Nama Pengadu *</label>
+        <input type="text" id="aduanPengadu" placeholder="Nama pelajar/warden">
+      </div>
+      <div class="field">
+        <label>Kategori *</label>
+        <select id="aduanKategori">
+          <option value="Elektrik">Elektrik</option>
+          <option value="Paip/Air">Paip/Air</option>
+          <option value="Perabot">Perabot</option>
+          <option value="Keselamatan">Keselamatan</option>
+          <option value="Lain-lain">Lain-lain</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Keutamaan *</label>
+        <select id="aduanKeutamaan">
+          <option value="Rendah">Rendah</option>
+          <option value="Sederhana" selected>Sederhana</option>
+          <option value="Tinggi">Tinggi</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label>Lokasi Kerosakan *</label>
+        <input type="text" id="aduanLokasi" placeholder="Contoh: Aspura Bawah AA3 - Tandas">
+      </div>
+      <div class="field full">
+        <label>Butiran Kerosakan *</label>
+        <textarea id="aduanButiran" rows="3" placeholder="Terangkan kerosakan..."></textarea>
+      </div>
+      <div class="field full">
+        <label>Gambar (Pilihan)</label>
+        <input type="file" id="aduanGambar" accept="image/*">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn secondary" data-close>Batal</button>
+      <button class="btn" onclick="hantarAduan()">Hantar Aduan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KEHADIRAN (VERSI DIPERTINGKATKAN) -->
+<div class="modal-backdrop" id="kehadiranModal">
+  <div class="modal" style="width:min(800px,100%);">
+    <div class="modal-head">
+      <h3>Rekod Kehadiran</h3>
+      <button class="close" data-close>×</button>
+    </div>
+    
+    <!-- Bahagian 1: Maklumat Asas -->
+    <div class="form" style="grid-template-columns:1fr 1fr 1fr;">
+      <div class="field">
+        <label>Sesi *</label>
+        <select id="kehadiranSesi">
+          <option value="Pagi">Pagi</option>
+          <option value="Petang">Petang</option>
+          <option value="Malam">Malam</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Dicatat Oleh</label>
+        <input type="text" id="kehadiranWarden" placeholder="">
+      </div>
+      <div class="field">
+        <label>Tujuan</label>
+        <input type="text" id="kehadiranTujuan" list="tujuanSuggestion" placeholder="Taip atau pilih...">
+        <datalist id="tujuanSuggestion">
+          <option value="Roll Call">
+          <option value="Persiapan SisKA">
+          <option value="Pemeriksaan Prep">
+          <option value="Aktiviti Sekolah">
+          <option value="Latihan Pasukan">
+          <option value="Pemeriksaan Kebersihan">
+        </datalist>
+      </div>
+    </div>
+    
+    <!-- Bahagian 2: Pilihan Kumpulan -->
+    <div style="padding:12px 18px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--paper);">
+      <label style="font-size:11px; font-weight:700; color:var(--muted); display:block; margin-bottom:8px;">PILIH KUMPULAN PELAJAR</label>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button class="btn secondary" onclick="pilihKumpulanKehadiran('semua')" id="btnSemua">Semua Pelajar</button>
+        <button class="btn secondary" onclick="pilihKumpulanKehadiran('aspura')" id="btnAspura">Aspura Sahaja</button>
+        <button class="btn secondary" onclick="pilihKumpulanKehadiran('aspuri')" id="btnAspuri">Aspuri Sahaja</button>
+        <select class="filter" id="filterBilikKehadiran" onchange="pilihKumpulanKehadiran('bilik')" style="min-width:140px;">
+          <option value="">-- Pilih Bilik --</option>
+        </select>
+      </div>
+    </div>
+    
+    <!-- Bahagian 3: Senarai Pelajar -->
+    <div style="max-height:350px; overflow-y:auto; padding:10px 18px;" id="kehadiranSenaraiPelajar">
+      <div style="text-align:center; padding:30px; color:var(--muted);">
+        Sila pilih kumpulan pelajar di atas
+      </div>
+    </div>
+    
+    <!-- Bahagian 4: Footer -->
+    <div class="modal-foot">
+      <button class="btn secondary" data-close>Batal</button>
+      <button class="btn secondary" onclick="tandaiSemuaKehadiran('Hadir')">✓ Semua Hadir</button>
+      <button class="btn" onclick="simpanKehadiranBatch()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!--MODAL DISPLIN-->
+<div class="modal-backdrop" id="disiplinModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Rekod Disiplin Pelajar</h3>
+      <button class="close" data-close>×</button>
+    </div>
+    <div class="form">
+      <!-- MEDAN CARIAN PELAJAR -->
+      <div class="field full" style="position:relative;">
+        <label>Cari Pelajar (Nama atau ID) *</label>
+        <input type="text" 
+               id="disiplinSearchPelajar" 
+               placeholder="Taip nama atau ID pelajar (min 2 huruf)..." 
+               autocomplete="off"
+               oninput="cariPelajarDisiplin()">
+        <input type="hidden" id="disiplinPelajarId">
+        <input type="hidden" id="disiplinPelajarNama">
+        <div id="disiplinSenaraiPelajar" 
+             style="position:absolute; top:100%; left:0; right:0; background:white; border:1px solid var(--line); border-radius:6px; max-height:200px; overflow-y:auto; z-index:100; display:none; box-shadow:0 4px 12px rgba(0,0,0,0.1); margin-top:5px;">
+        </div>
+      </div>
+      
+      <div class="field">
+        <label>Jenis Rekod *</label>
+        <select id="disiplinJenis" onchange="updateMarkahAuto()">
+          <option value="Merit">Merit (+)</option>
+          <option value="Demerit">Demerit (-)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Markah *</label>
+        <input type="text" id="disiplinMarkah" value="+5" placeholder="+5 atau -5">
+      </div>
+      <div class="field full">
+        <label>Kesalahan / Amalan *</label>
+        <textarea id="disiplinKesalahan" rows="3" placeholder="Contoh: Lewat solat Subuh / Membantu warden"></textarea>
+      </div>
+      <div class="field full">
+        <label>Tindakan Susulan</label>
+        <input type="text" id="disiplinTindakan" placeholder="Contoh: Amaran lisan">
+      </div>
+      <div class="field full">
+        <label>Nama Pelapor</label>
+        <input type="text" id="disiplinPelapor" placeholder="Nama warden/guru">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn secondary" data-close>Batal</button>
+      <button class="btn" onclick="hantarDisiplin()">Simpan Rekod</button>
+    </div>
+  </div>
+</div>
+
+		<!-- MODAL BAYARAN -->
+		<div class="modal-backdrop" id="bayaranModal">
+		  <div class="modal">
+			<div class="modal-head">
+			  <h3>Rekod Bayaran Yuran Makan</h3>
+			  <button class="close" data-close>×</button>
+			</div>
+			<div class="form">
+			  <div class="field full">
+				<label>ID Pelajar *</label>
+				<input type="text" id="bayaranIdPelajar" placeholder="Contoh: A2026-001" oninput="semakKadarPelajar()">
+				<div id="maklumatKadar" style="font-size:11px; color:var(--muted); margin-top:4px;"></div>
+			  </div>
+			  <div class="field">
+				<label>Jumlah Bayar (RM) *</label>
+				<input type="number" id="bayaranJumlah" placeholder="0.00" step="0.01">
+			  </div>
+			  <div class="field">
+				<label>Kaedah Bayaran *</label>
+				<select id="bayaranKaedah">
+				  <option value="Tunai">Tunai</option>
+				  <option value="Online Banking">Online Banking</option>
+				  <option value="Cek">Cek</option>
+				  <option value="Lain-lain">Lain-lain</option>
+				</select>
+			  </div>
+			  <div class="field">
+				<label>No. Resit</label>
+				<input type="text" id="bayaranResit" placeholder="Contoh: R-001">
+			  </div>
+			  <div class="field">
+				<label>Diterima Oleh *</label>
+				<input type="text" id="bayaranDiterima" placeholder="Nama Penyelia">
+			  </div>
+			</div>
+			<div class="modal-foot">
+			  <button class="btn secondary" data-close>Batal</button>
+			  <button class="btn" onclick="simpanBayaran()"> Simpan</button>
+			</div>
+		  </div>
+		</div>
+
+  <!--div class="prototype-note">PROTOTAIP · Data contoh sahaja</div-->
+
+  <script>
+    // ============================================
+    // KONFIGURASI API
+    // ============================================
+    const API_URL = 'https://script.google.com/macros/s/AKfycbydJFNu11DFWzlPtwU87i4N-N8MfGQ0BjdMwwdWs1p9KXoRMoLJlbW_O0akgNoZzyA/exec';
+
+	// Paksa butang Refresh berfungsi
+document.addEventListener('DOMContentLoaded', function() {
+  const btnRefresh = document.querySelector('#bayaran .btn.secondary[onclick*="loadBayaran"]');
+  if (btnRefresh) {
+    const newBtn = btnRefresh.cloneNode(true);
+    btnRefresh.parentNode.replaceChild(newBtn, btnRefresh);
+    newBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      console.log('🔄 Butang Refresh diklik!');
+      if (typeof window.loadBayaran === 'function') {
+        window.loadBayaran();
+      } else {
+        console.error('❌ loadBayaran tidak wujud!');
+      }
+    });
+    console.log('✅ Butang Refresh sudah diperbaiki');
+  }
+});
+	
+	// ===== TAMBAH BARIS INI =====
+	window.semuaPelajarData = window.semuaPelajarData || [];
+	// ============================
+	// Fungsi minimum untuk elak freeze
+window.loadKehadiran = async function() {
+  console.log('🔄 loadKehadiran() dipanggil');
+  
+  const tbody = document.getElementById('kehadiranTableBody');
+  if (!tbody) return;
+  
+  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px;">⏳ Memuatkan data...</td></tr>';
+  
+  try {
+    const result = await getData('getKehadiran');
+    
+    if (!result.success) {
+      tbody.innerHTML = `<tr><td colspan="7" style="color:red;">❌ ${result.error}</td></tr>`;
+      return;
+    }
+    
+    semuaKehadiran = result.data || [];
+    renderKehadiran(semuaKehadiran);
+    updateStatistikKehadiran(semuaKehadiran);
+    
+    console.log(`✅ Berjaya load ${semuaKehadiran.length} rekod kehadiran`);
+  } catch (error) {
+    console.error('❌ Error:', error);
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:var(--muted);">Belum ada rekod kehadiran</td></tr>';
+  }
+};
+
+function renderKehadiran(data) {
+  const tbody = document.getElementById('kehadiranTableBody');
+  
+  if (data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:var(--muted);">Belum ada rekod kehadiran</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = '';
+  const sorted = [...data].reverse();
+  
+  sorted.forEach(k => {
+    let statusClass = 'green';
+    if (k.Status_Kehadiran === 'Tidak Hadir') statusClass = 'red';
+    else if (k.Status_Kehadiran === 'MC/Sakit') statusClass = 'gold';
+    else if (k.Status_Kehadiran === 'Keluar Berizin') statusClass = 'blue';
+    
+    let tarikh = '-';
+    if (k.Tarikh) {
+      try {
+        if (typeof k.Tarikh === 'string' && k.Tarikh.includes('/')) {
+          const parts = k.Tarikh.split(' ');
+          const dateParts = parts[0].split('/');
+          const dateObj = new Date(
+            parseInt(dateParts[2]),
+            parseInt(dateParts[1]) - 1,
+            parseInt(dateParts[0])
+          );
+          tarikh = dateObj.toLocaleDateString('ms-MY', {
+            day: '2-digit', month: 'short', year: 'numeric'
+          });
+        } else {
+          tarikh = new Date(k.Tarikh).toLocaleDateString('ms-MY', {
+            day: '2-digit', month: 'short', year: 'numeric'
+          });
+        }
+      } catch (e) {
+        tarikh = k.Tarikh;
+      }
+    }
+    
+    // Lookup nama pelajar
+    const pelajar = window.semuaPelajarData?.find(p => p.id === k.ID_Pelajar);
+    const nama = pelajar ? pelajar.nama : k.ID_Pelajar;
+    const initials = nama.split(' ').slice(0,2).map(n => n[0]).join('');
+    
+    tbody.innerHTML += `
+      <tr>
+        <td><strong>${k.ID_Kehadiran}</strong></td>
+        <td>${tarikh}</td>
+        <td><span class="badge blue">${k.Sesi}</span></td>
+        <td>
+          <div class="person">
+            <span class="person-badge">${initials}</span>
+            <div>
+              <strong>${nama}</strong><br>
+              <span style="color:var(--muted)">${k.ID_Pelajar}</span>
+            </div>
+          </div>
+        </td>
+        <td><span class="badge ${statusClass}">${k.Status_Kehadiran}</span></td>
+        <td>${k.Tujuan || '-'}</td>
+        <td>${k.Dicatat_Oleh || '-'}</td>
+      </tr>
+    `;
+  });
+}
+
+function updateStatistikKehadiran(data) {
+  const hariIni = new Date().toDateString();
+  const rekodHariIni = data.filter(k => {
+    if (!k.Tarikh) return false;
+    try {
+      let dateStr;
+      if (typeof k.Tarikh === 'string' && k.Tarikh.includes('/')) {
+        const parts = k.Tarikh.split(' ')[0].split('/');
+        dateStr = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0])).toDateString();
+      } else {
+        dateStr = new Date(k.Tarikh).toDateString();
+      }
+      return dateStr === hariIni;
+    } catch (e) {
+      return false;
+    }
+  });
+  
+  const hadir = rekodHariIni.filter(k => k.Status_Kehadiran === 'Hadir').length;
+  const tidakHadir = rekodHariIni.filter(k => k.Status_Kehadiran === 'Tidak Hadir').length;
+  const mc = rekodHariIni.filter(k => k.Status_Kehadiran === 'MC/Sakit' || k.Status_Kehadiran === 'Keluar Berizin').length;
+  
+  const elHadir = document.getElementById('statHadir');
+  const elTidakHadir = document.getElementById('statTidakHadir');
+  const elMC = document.getElementById('statMC');
+  const elTotal = document.getElementById('statKehadiranTotal');
+  
+  if (elHadir) elHadir.textContent = hadir;
+  if (elTidakHadir) elTidakHadir.textContent = tidakHadir;
+  if (elMC) elMC.textContent = mc;
+  if (elTotal) elTotal.textContent = data.length;
+}
+	
+    async function getData(action) {
+      try {
+        const response = await fetch(`${API_URL}?action=${action}`);
+        return await response.json();
+      } catch (error) {
+        console.error("API Error:", error);
+        return { success: false, error: error.message };
+      }
+    }
+
+    async function postData(action, data) {
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {'Content-Type': 'text/plain'},
+          body: JSON.stringify({action, ...data})
+        });
+        return {success: true};
+      } catch (error) {
+        console.error("API Error:", error);
+        return { success: false, error: error.message };
+      }
+    }
+
+    // ============================================
+    // FUNGSI LOAD PELAJAR
+    // ============================================
+    async function loadPelajar() {
+      const tbody = document.getElementById('pelajarTableBody');
+      if (!tbody) return;
+      
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px;">⏳ Memuatkan data...</td></tr>';
+      
+      try {
+        const result = await getData('getPelajar');
+        
+        if (!result.success) {
+          tbody.innerHTML = `<tr><td colspan="6" style="color:red; text-align:center;">❌ ${result.error}</td></tr>`;
+          return;
+        }
+        
+        const data = result.data || [];
+        tbody.innerHTML = "";
+        
+        data.forEach(p => {
+          const initials = p.nama.split(" ").slice(0, 2).map(n => n[0]).join("");
+          const statusClass = p.status === "Aktif" ? "green" : "gold";
+          const blokBadge = p.asrama === "ASPURA" ? "blue" : "red";
+          
+          tbody.innerHTML += `
+            <tr>
+              <td>
+                <div class="person">
+                  <span class="person-badge">${initials}</span>
+                  <div>
+                    <strong>${p.nama}</strong><br>
+                    <span style="color:var(--muted)">${p.id}</span>
+                  </div>
+                </div>
+              </td>
+              <td>${p.kelas}</td>
+              <td><span class="badge ${blokBadge}">${p.asrama}</span> · ${p.bilik}</td>
+              <td>${p.waris}</td>
+              <td><span class="badge ${statusClass}">${p.status}</span></td>
+              <td><button class="btn secondary" onclick="viewPelajar('${p.id}')">Lihat</button></td>
+            </tr>
+          `;
+        });
+        
+        // Update dashboard stats
+        const totalPelajar = data.length;
+        const aspura = data.filter(p => p.asrama === "ASPURA").length;
+        const aspuri = data.filter(p => p.asrama === "ASPURI").length;
+        
+        document.getElementById('statTotal').textContent = totalPelajar;
+        
+        console.log(`✅ Stats: ${totalPelajar} pelajar (${aspura} Aspura, ${aspuri} Aspuri)`);
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:red; text-align:center;">❌ ${error.message}</td></tr>`;
+      }
+    }
+
+    function viewPelajar(id) {
+      alert(`Lihat profil pelajar: ${id}`);
+    }
+
+    // ============================================
+    // FUNGSI LOAD PERGERAKAN
+    // ============================================
+    async function loadPergerakan() {
+      const tbody = document.getElementById('pergerakanTableBody');
+      if (!tbody) return;
+      
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px;"> Memuatkan data...</td></tr>';
+      
+      try {
+        const result = await getData('getPergerakan');
+        
+        if (!result.success) {
+          tbody.innerHTML = `<tr><td colspan="7" style="color:red;">❌ ${result.error}</td></tr>`;
+          return;
+        }
+        
+        const data = result.data || [];
+        
+        if (data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color: var(--muted);">Tiada rekod pergerakan</td></tr>';
+          updateStatistikPergerakan([]);
+          return;
+        }
+        
+        const sorted = [...data].reverse();
+        tbody.innerHTML = '';
+        
+        sorted.forEach(p => {
+          const statusClass = p.Status_Kelulusan === 'Lulus' ? 'green' : 
+                             p.Status_Kelulusan === 'Ditolak' ? 'red' : 'gold';
+          
+          const keluar = p.Tarikh_Masa_Keluar ? new Date(p.Tarikh_Masa_Keluar).toLocaleString('ms-MY', {
+            day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+          }) : '-';
+          
+          const masuk = p.Tarikh_Masa_Jangka_Masuk ? new Date(p.Tarikh_Masa_Jangka_Masuk).toLocaleString('ms-MY', {
+            day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+          }) : '-';
+          
+          const masukSebenar = p.Tarikh_Masa_Masuk_Sebenar ? 
+            `<span style="color:var(--green)">${new Date(p.Tarikh_Masa_Masuk_Sebenar).toLocaleString('ms-MY', {hour:'2-digit', minute:'2-digit'})}</span>` : 
+            '<span style="color:var(--red)">Belum</span>';
+
+          tbody.innerHTML += `
+            <tr>
+              <td><div class="person"><span class="person-badge">${p.ID_Pelajar.slice(-2)}</span><div><strong>${p.ID_Pelajar}</strong></div></div></td>
+              <td><span class="badge blue">${p.Jenis_Keluar}</span></td>
+              <td>${keluar}</td>
+              <td>${masuk}</td>
+              <td>${masukSebenar}</td>
+              <td><span class="badge ${statusClass}">${p.Status_Kelulusan}</span></td>
+              <td>
+                ${p.Status_Kelulusan === 'Menunggu' ? 
+                  `<button class="btn" onclick="luluskan('${p.ID_Permohonan}')">Lulus</button>` : 
+                  (p.Tarikh_Masa_Masuk_Sebenar === '' ? `<button class="btn secondary" onclick="rekodMasuk('${p.ID_Permohonan}')">Rekod Masuk</button>` : '✅')}
+              </td>
+            </tr>
+          `;
+        });
+        
+        updateStatistikPergerakan(data);
+        console.log(`✅ Load ${data.length} rekod pergerakan`);
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:red;">❌ ${error.message}</td></tr>`;
+      }
+    }
+
+    function updateStatistikPergerakan(data) {
+      const today = new Date().toDateString();
+      const hariIni = data.filter(p => p.Tarikh_Mohon && new Date(p.Tarikh_Mohon).toDateString() === today);
+      
+      const dalamAsrama = 98 - hariIni.filter(p => p.Status_Kelulusan === 'Lulus' && !p.Tarikh_Masa_Masuk_Sebenar).length;
+      const keluarDiluluskan = hariIni.filter(p => p.Status_Kelulusan === 'Lulus').length;
+      const menunggu = data.filter(p => p.Status_Kelulusan === 'Menunggu').length;
+      const lewat = 0;
+      
+      const statDalam = document.getElementById('statDalam');
+      const statKeluar = document.getElementById('statKeluar');
+      const statMenunggu = document.getElementById('statMenunggu');
+      const statLewat = document.getElementById('statLewat');
+      
+      if (statDalam) statDalam.textContent = dalamAsrama;
+      if (statKeluar) statKeluar.textContent = keluarDiluluskan;
+      if (statMenunggu) statMenunggu.textContent = menunggu;
+      if (statLewat) statLewat.textContent = lewat;
+    }
+
+    async function loadPelajarDropdown() {
+      const select = document.getElementById('pilihPelajar');
+      if (!select) return;
+      
+      try {
+        const result = await getData('getPelajar');
+        if (result.success) {
+          select.innerHTML = '<option value="">-- Pilih Pelajar --</option>';
+          result.data.forEach(p => {
+            select.innerHTML += `<option value="${p.id}" data-nama="${p.nama}">${p.nama} (${p.id}) - ${p.asrama}</option>`;
+          });
+        }
+      } catch (error) {
+        console.error('Error load dropdown:', error);
+      }
+    }
+
+    async function hantarPermohonan() {
+      const idPelajar = document.getElementById('pilihPelajar').value;
+      if (!idPelajar) { alert(' Sila pilih pelajar!'); return; }
+      
+      const payload = {
+        action: 'addPergerakan',
+        ID_Pelajar: idPelajar,
+        Jenis_Keluar: document.getElementById('jenisPermohonan').value,
+        Sebab_Keluar: document.getElementById('sebabKeluar').value,
+        Destinasi: document.getElementById('destinasi').value,
+        Tarikh_Masa_Keluar: document.getElementById('masaKeluar').value,
+        Tarikh_Masa_Jangka_Masuk: document.getElementById('masaJangkaMasuk').value
+      };
+      
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {'Content-Type': 'text/plain'},
+          body: JSON.stringify(payload)
+        });
+        
+        alert('✅ Permohonan berjaya dihantar!');
+        document.getElementById('keluarModal').classList.remove('open');
+        loadPergerakan();
+        
+        // Reset form
+        document.getElementById('pilihPelajar').value = '';
+        document.getElementById('jenisPermohonan').value = '';
+        document.getElementById('sebabKeluar').value = '';
+        document.getElementById('destinasi').value = '';
+        document.getElementById('masaKeluar').value = '';
+        document.getElementById('masaJangkaMasuk').value = '';
+      } catch (error) {
+        alert(`❌ Error: ${error.message}`);
+      }
+    }
+
+    async function luluskan(id) {
+      const namaPelulus = prompt('Masukkan nama pelulus (Contoh: Pn. Noraini):');
+      if (namaPelulus) {
+        await postData('updateStatus', {
+          ID_Permohonan: id,
+          Status_Kelulusan: 'Lulus',
+          Disahkan_Oleh: namaPelulus
+        });
+        alert('✅ Permohonan diluluskan!');
+        loadPergerakan();
+      }
+    }
+
+    async function rekodMasuk(id) {
+      if (confirm('Rekodkan masa masuk sebenar?')) {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {'Content-Type': 'text/plain'},
+          body: JSON.stringify({action: 'rekodMasuk', ID_Permohonan: id})
+        });
+        alert('✅ Masuk direkod!');
+        loadPergerakan();
+      }
+    }
+
+	// ============================================
+// FUNGSI LOAD BILIK
+// ============================================
+let semuaBilik = [];
+
+async function loadBilik() {
+  const grid = document.getElementById('bilikGrid');
+  if (!grid) return;
+  
+  grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:40px; color:var(--muted)"> Memuatkan data...</div>';
+  
+  try {
+    const result = await getData('getBilik');
+    
+    if (!result.success) {
+      grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding:40px; color:red">❌ ${result.error}</div>`;
+      return;
+    }
+    
+    semuaBilik = result.data || [];
+    
+    if (semuaBilik.length === 0) {
+      grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:40px; color:var(--muted)">Tiada data bilik.</div>';
+      return;
+    }
+    
+    renderBilik(semuaBilik);
+    updateStatistikBilik(semuaBilik);
+    
+    console.log(`✅ Load ${semuaBilik.length} bilik`);
+  } catch (error) {
+    grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding:40px; color:red">❌ ${error.message}</div>`;
+  }
+}
+
+function renderBilik(data) {
+  const grid = document.getElementById('bilikGrid');
+  grid.innerHTML = '';
+  
+  data.forEach(b => {
+    const percentage = b.kapasiti > 0 ? Math.round((b.terisi / b.kapasiti) * 100) : 0;
+    
+    // Status color
+    let statusClass = 'green';
+    let statusLabel = b.status;
+    if (b.status === 'Penuh') statusClass = 'red';
+    else if (b.status === 'Hampir Penuh') statusClass = 'gold';
+    else if (b.status === 'Ditutup') statusClass = 'red';
+    
+    // Blok color
+    const blokBadge = b.blok === 'ASPURA' ? 'blue' : 'red';
+    
+    // Katil indicators
+    let katilHTML = '';
+    if (b.status === 'Ditutup') {
+      for (let i = 0; i < 8; i++) {
+        katilHTML += '<div class="bed empty" style="background:#ccc"></div>';
+      }
+    } else {
+      for (let i = 0; i < b.kapasiti; i++) {
+        if (i < b.terisi) {
+          katilHTML += '<div class="bed"></div>';
+        } else {
+          katilHTML += '<div class="bed empty"></div>';
+        }
+      }
+    }
+    
+    grid.innerHTML += `
+      <div class="room" style="${b.status === 'Ditutup' ? 'opacity:0.5' : ''}">
+        <div class="room-head">
+          <h4>${b.no_bilik}</h4>
+          <span class="badge ${statusClass}">${statusLabel}</span>
+        </div>
+        <p><span class="badge ${blokBadge}">${b.blok}</span> · ${b.aras}</p>
+        <div class="beds">${katilHTML}</div>
+        ${b.status !== 'Ditutup' ? `
+          <div class="progress">
+            <i style="width: ${percentage}%"></i>
+          </div>
+          <p style="margin-top:8px; font-size:10px; color:var(--muted)">
+            ${b.terisi}/${b.kapasiti} · ${b.kapasiti - b.terisi} katil kosong
+          </p>
+        ` : '<p style="margin-top:8px; font-size:10px; color:var(--red)">Bilik ditutup</p>'}
+      </div>
+    `;
+  });
+}
+
+function updateStatistikBilik(data) {
+  const aspura = data.filter(b => b.blok === 'ASPURA' && b.status !== 'Ditutup');
+  const aspuri = data.filter(b => b.blok === 'ASPURI' && b.status !== 'Ditutup');
+  
+  const aspuraBilik = aspura.length;
+  const aspuraKatilTerisi = aspura.reduce((sum, b) => sum + b.terisi, 0);
+  const aspuraKapasiti = aspura.reduce((sum, b) => sum + b.kapasiti, 0);
+  
+  const aspuriBilik = aspuri.length;
+  const aspuriKatilTerisi = aspuri.reduce((sum, b) => sum + b.terisi, 0);
+  const aspuriKapasiti = aspuri.reduce((sum, b) => sum + b.kapasiti, 0);
+  
+  const totalTerisi = aspuraKatilTerisi + aspuriKatilTerisi;
+  const totalKapasiti = aspuraKapasiti + aspuriKapasiti;
+  const percentage = totalKapasiti > 0 ? Math.round((totalTerisi / totalKapasiti) * 100) : 0;
+  
+  document.getElementById('statAspuraBilik').textContent = `${aspuraBilik} bilik`;
+  document.getElementById('statAspuraKatil').textContent = `${aspuraKatilTerisi}/${aspuraKapasiti}`;
+  
+  document.getElementById('statAspuriBilik').textContent = `${aspuriBilik} bilik`;
+  document.getElementById('statAspuriKatil').textContent = `${aspuriKatilTerisi}/${aspuriKapasiti}`;
+  
+  document.getElementById('statPenggunaan').textContent = `${percentage}%`;
+}
+
+function filterBilik() {
+  const blok = document.getElementById('filterBlok').value;
+  const aras = document.getElementById('filterAras').value;
+  const status = document.getElementById('filterStatus').value;
+  
+  let filtered = semuaBilik.filter(b => {
+    const matchBlok = blok === 'semua' || b.blok === blok;
+    const matchAras = aras === 'semua' || b.aras === aras;
+    const matchStatus = status === 'semua' || b.status === status;
+    return matchBlok && matchAras && matchStatus;
+  });
+  
+  renderBilik(filtered);
+}
+// ============================================
+// MODUL DISIPLIN - PERKARA 11
+// ============================================
+let semuaDisiplin = [];
+
+window.loadDisiplin = async function() {
+  console.log('🔄 loadDisiplin() dipanggil!');
+  const tbody = document.getElementById('disiplinTableBody');
+  if (!tbody) return;
+  
+  tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px;">⏳ Memuatkan data...</td></tr>';
+  
+  try {
+    const result = await getData('getDisiplin');
+    console.log('📦 Result API Disiplin:', result);
+    
+    if (!result.success) {
+      tbody.innerHTML = `<tr><td colspan="8" style="color:red;">❌ ${result.error}</td></tr>`;
+      return;
+    }
+    
+    semuaDisiplin = result.data || [];
+    renderDisiplin(semuaDisiplin);
+    updateStatistikDisiplin(semuaDisiplin);
+    
+    console.log(`✅ Berjaya load ${semuaDisiplin.length} rekod disiplin`);
+  } catch (error) {
+    console.error(' Error loadDisiplin:', error);
+    tbody.innerHTML = `<tr><td colspan="8" style="color:red;">❌ ${error.message}</td></tr>`;
+  }
+};
+
+function renderDisiplin(data) {
+  const tbody = document.getElementById('disiplinTableBody');
+  
+  if (data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px; color:var(--muted);">Tiada rekod disiplin</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = '';
+  const sorted = [...data].reverse();
+  
+  sorted.forEach(d => {
+    const kategoriClass = d.Jenis_Rekod === 'Merit' ? 'green' : 'red';
+    const markahStyle = d.Jenis_Rekod === 'Merit' ? 'color:var(--green);font-weight:800' : 'color:var(--red);font-weight:800';
+    
+    // Format tarikh
+    let tarikh = '-';
+    if (d.Tarikh) {
+      try {
+        if (typeof d.Tarikh === 'string' && d.Tarikh.includes('/')) {
+          const parts = d.Tarikh.split(' ');
+          const dateParts = parts[0].split('/');
+          const timeParts = parts[1] ? parts[1].split(':') : ['00','00'];
+          const dateObj = new Date(
+            parseInt(dateParts[2]),
+            parseInt(dateParts[1]) - 1,
+            parseInt(dateParts[0]),
+            parseInt(timeParts[0]),
+            parseInt(timeParts[1])
+          );
+          tarikh = dateObj.toLocaleDateString('ms-MY', {
+            day: '2-digit', month: 'short', year: 'numeric'
+          });
+        } else {
+          tarikh = new Date(d.Tarikh).toLocaleDateString('ms-MY', {
+            day: '2-digit', month: 'short', year: 'numeric'
+          });
+        }
+      } catch (e) {
+        tarikh = d.Tarikh;
+      }
+    }
+    
+    // Initials dari nama
+    const initials = (d.Nama_Pelajar || '?').split(' ').slice(0,2).map(n => n[0]).join('');
+    
+    tbody.innerHTML += `
+      <tr>
+        <td><strong>${d.ID_Rekod}</strong></td>
+        <td>${tarikh}</td>
+        <td>
+          <div class="person">
+            <span class="person-badge">${initials}</span>
+            <div>
+              <strong>${d.Nama_Pelajar || '-'}</strong><br>
+              <span style="color:var(--muted)">${d.ID_Pelajar}</span>
+            </div>
+          </div>
+        </td>
+        <td><span class="badge ${kategoriClass}">${d.Jenis_Rekod}</span></td>
+        <td style="max-width:200px;">${d.Kesalahan_Atau_Amalan}</td>
+        <td style="${markahStyle}">${d.Markah}</td>
+        <td>${d.Tindakan_Susulan || '-'}</td>
+        <td>${d.Nama_Pelapor || '-'}</td>
+      </tr>
+    `;
+  });
+}
+
+function updateStatistikDisiplin(data) {
+  const merit = data.filter(d => d.Jenis_Rekod === 'Merit');
+  const demerit = data.filter(d => d.Jenis_Rekod === 'Demerit');
+  
+  const totalMerit = merit.reduce((sum, d) => {
+    const markah = parseInt(d.Markah) || 0;
+    return sum + (markah > 0 ? markah : 0);
+  }, 0);
+  
+  const totalDemerit = demerit.reduce((sum, d) => {
+    const markah = parseInt(d.Markah) || 0;
+    return sum + (markah < 0 ? Math.abs(markah) : 0);
+  }, 0);
+  
+  // Kira mata setiap pelajar
+  const mataPelajar = {};
+  data.forEach(d => {
+    const id = d.ID_Pelajar;
+    if (!mataPelajar[id]) mataPelajar[id] = { nama: d.Nama_Pelajar, merit: 0, demerit: 0 };
+    const markah = parseInt(d.Markah) || 0;
+    if (markah > 0) mataPelajar[id].merit += markah;
+    else mataPelajar[id].demerit += Math.abs(markah);
+  });
+  
+  // Cari pelajar terbaik
+  let pelajarTerbaik = '-';
+  let maxMerit = 0;
+  Object.values(mataPelajar).forEach(p => {
+    if (p.merit > maxMerit) {
+      maxMerit = p.merit;
+      pelajarTerbaik = p.nama;
+    }
+  });
+  
+  // Pelajar perlu tindakan (demerit >= 20)
+  const perluTindakan = Object.values(mataPelajar).filter(p => p.demerit >= 20).length;
+  
+  document.getElementById('statMerit').textContent = totalMerit;
+  document.getElementById('statDemerit').textContent = totalDemerit;
+  document.getElementById('statTerbaik').textContent = pelajarTerbaik;
+  document.getElementById('statTindakan').textContent = perluTindakan;
+}
+
+function filterDisiplin() {
+  const search = document.getElementById('searchDisiplin').value.toLowerCase();
+  const kategori = document.getElementById('filterKategoriDisiplin').value;
+  
+  let filtered = semuaDisiplin.filter(d => {
+    const matchSearch = !search || 
+      (d.Nama_Pelajar && d.Nama_Pelajar.toLowerCase().includes(search)) ||
+      (d.ID_Pelajar && d.ID_Pelajar.toLowerCase().includes(search));
+    const matchKategori = kategori === 'semua' || d.Jenis_Rekod === kategori;
+    return matchSearch && matchKategori;
+  });
+  
+  renderDisiplin(filtered);
+}
+
+window.updateMarkahAuto = function() {
+  const jenis = document.getElementById('disiplinJenis').value;
+  document.getElementById('disiplinMarkah').value = jenis === 'Merit' ? '+5' : '-5';
+};
+
+window.loadDisiplinDropdown = async function() {
+  const select = document.getElementById('disiplinPelajar');
+  if (!select) return;
+  
+  try {
+    const result = await getData('getPelajar');
+    if (result.success) {
+      select.innerHTML = '<option value="">-- Pilih Pelajar --</option>';
+      result.data.forEach(p => {
+        select.innerHTML += `<option value="${p.id}" data-nama="${p.nama}">${p.nama} (${p.id})</option>`;
+      });
+    }
+  } catch (error) {
+    console.error('Error load dropdown disiplin:', error);
+  }
+};
+
+window.hantarDisiplin = async function() {
+  const idPelajar = document.getElementById('disiplinPelajar').value;
+  const namaPelajar = document.querySelector(`#disiplinPelajar option[value="${idPelajar}"]`)?.dataset.nama;
+  const jenis = document.getElementById('disiplinJenis').value;
+  const markah = document.getElementById('disiplinMarkah').value;
+  const kesalahan = document.getElementById('disiplinKesalahan').value.trim();
+  const tindakan = document.getElementById('disiplinTindakan').value.trim();
+  const pelapor = document.getElementById('disiplinPelapor').value.trim();
+  
+  if (!idPelajar || !kesalahan) {
+    alert('❌ Sila lengkapkan field wajib (Pelajar dan Kesalahan/Amalan)!');
+    return;
+  }
+  
+  try {
+    await postData('addDisiplin', {
+      ID_Pelajar: idPelajar,
+      Nama_Pelajar: namaPelajar,
+      Jenis_Rekod: jenis,
+      Markah: markah,
+      Kesalahan_Atau_Amalan: kesalahan,
+      Tindakan_Susulan: tindakan,
+      Nama_Pelapor: pelapor
+    });
+    
+    alert('✅ Rekod disiplin berjaya disimpan!');
+    document.getElementById('disiplinModal').classList.remove('open');
+    
+    // Reset form
+    document.getElementById('disiplinPelajar').value = '';
+    document.getElementById('disiplinKesalahan').value = '';
+    document.getElementById('disiplinTindakan').value = '';
+    document.getElementById('disiplinPelapor').value = '';
+    document.getElementById('disiplinMarkah').value = '+5';
+    document.getElementById('disiplinJenis').value = 'Merit';
+    
+    loadDisiplin();
+  } catch (error) {
+    alert(`❌ Error: ${error.message}`);
+  }
+};
+    // ============================================
+    // FUNGSI ASAL (KEKALKAN)
+    // ============================================
+    const roleProfiles = {
+      admin: { label: "Pentadbir Sistem", name: "Pn. Noraini Ahmad", short: "Pn. Noraini", initials: "NA", text: "Ringkasan operasi semua blok asrama pada hari ini." },
+      warden: { label: "Warden Asrama", name: "En. Hafiz Rahman", short: "En. Hafiz", initials: "HR", text: "Pantau pergerakan, kebajikan dan disiplin penghuni asrama." },
+      pelajar: { label: "Pelajar", name: "Ahmad Hakimi", short: "Ahmad", initials: "AH", text: "Semak penempatan, permohonan, bayaran dan pengumuman anda." },
+      penjaga: { label: "Ibu Bapa / Penjaga", name: "En. Razak Halim", short: "En. Razak", initials: "RH", text: "Pantau maklumat asrama dan permohonan anak jagaan anda." },
+      sokongan: { label: "Kakitangan Sokongan", name: "En. Kamarul Zaman", short: "En. Kamarul", initials: "KZ", text: "Semak tugasan penyelenggaraan dan aduan yang perlu diselesaikan." }
+    };
+
+    const titles = {
+  dashboard: "Papan Pemuka", 
+  penghuni: "Penghuni", 
+  bilik: "Blok & Bilik",
+  pergerakan: "Keluar Masuk", 
+  aduan: "Aduan Kerosakan", 
+  kehadiran: "Kehadiran",  // ← TAMBAH INI
+  disiplin: "Disiplin",
+  bayaran: "Bayaran Asrama", 
+  notis: "Pengumuman", 
+  akses: "Pengguna & Akses"
+};
+
+   function showScreen(id) {
+  try {
+    document.querySelectorAll(".screen").forEach(el => el.classList.toggle("active", el.id === id));
+    document.querySelectorAll(".nav button").forEach(el => el.classList.toggle("active", el.dataset.screen === id));
+    document.getElementById("topTitle").textContent = titles[id] || "Sistem Asrama";
+    document.getElementById("sidebar").classList.remove("open");
+    
+    if (id === 'penghuni') {
+      loadPelajar();
+    } else if (id === 'pergerakan') {
+      loadPergerakan();
+      loadPelajarDropdown();
+    } else if (id === 'bilik') {
+      loadBilik();
+    } else if (id === 'aduan') {
+      loadAduan();
+    } else if (id === 'disiplin') {
+      loadDisiplin();
+      loadDisiplinDropdown();
+    } else if (id === 'kehadiran') {
+      if (typeof loadKehadiran === 'function') {
+        loadKehadiran();
+      } else {
+        console.log('⚠️ loadKehadiran belum wujud');
+      }
+    }
+  } catch (error) {
+    console.error('❌ Error dalam showScreen:', error);
+  }
+}
+
+    function applyRole(role) {
+  const profile = roleProfiles[role];
+  
+  // Safety check - hanya set jika element wujud
+  const sideRole = document.getElementById("sideRole");
+  const sideName = document.getElementById("sideName");
+  const avatar = document.getElementById("avatar");
+  const welcomeTitle = document.getElementById("welcomeTitle");
+  const welcomeText = document.getElementById("welcomeText");
+  const disciplineCopy = document.getElementById("disciplineCopy");
+  
+  if (sideRole) sideRole.textContent = profile.label;
+  if (sideName) sideName.textContent = profile.name;
+  if (avatar) avatar.textContent = profile.initials;
+  if (welcomeTitle) welcomeTitle.textContent = `Selamat datang, ${profile.short}`;
+  if (welcomeText) welcomeText.textContent = profile.text;
+  
+  // Handle visibility berdasarkan role
+  document.querySelectorAll("[data-roles]").forEach(item => {
+    const roles = item.dataset.roles.split(",");
+    item.classList.toggle("hidden", !roles.includes("semua") && !roles.includes(role));
+  });
+  
+  document.querySelectorAll(".admin-write").forEach(item => {
+    const allowed = role === "admin" || role === "warden";
+    item.disabled = !allowed;
+    item.title = allowed ? "" : "Akses terhad untuk peranan ini";
+  });
+  
+  if (disciplineCopy) {
+    if (role === "pelajar" || role === "penjaga") {
+      disciplineCopy.textContent = "Paparan rekod merit, demerit dan tindakan bagi pelajar berkaitan.";
+    } else {
+      disciplineCopy.textContent = "Rekod merit, demerit, kesalahan dan tindakan susulan.";
+    }
+  }
+  
+  const active = document.querySelector(".nav button.active");
+  if (active && active.classList.contains("hidden")) showScreen("dashboard");
+}
+	// ============================================
+// SCRIPT PEMBERSIH DATA DUMMY
+// ============================================
+function bersihkanSistem() {
+    console.log("🧹 Memulakan pembersihan data dummy...");
+
+    // 1. Kosongkan jadual 'Aktiviti terkini' di Dashboard (Buang nama Ahmad Hakimi dll)
+    const dashTable = document.getElementById('dashboardPergerakan');
+    if(dashTable) {
+        dashTable.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:15px; color:var(--muted)">Tiada aktiviti keluar masuk pada masa ini.</td></tr>';
+    }
+
+    // 2. Kosongkan senarai 'Tindakan diperlukan' (Buang 'Aduan paip bocor')
+    const actionList = document.querySelector('#dashboard .list');
+    if(actionList) {
+        actionList.innerHTML = `
+            <div class="list-item">
+                <div class="list-dot" style="background:var(--green-soft); color:var(--green);">✓</div>
+                <div>
+                    <strong>Sistem Sedia Digunakan</strong>
+                    <span>Sila mula masukkan data sebenar melalui menu di sebelah.</span>
+                </div>
+                <span>Sekarang</span>
+            </div>`;
+    }
+
+    // 3. Betulkan info Bayaran (Tukar RM150 kepada RM1/RM3 ikut dokumen asal)
+    const rowsBayaran = document.querySelectorAll('#bayaran tbody tr');
+    rowsBayaran.forEach(row => {
+        const cells = row.cells;
+        if(cells[1]) cells[1].textContent = 'Yuran Makan Asrama';
+        if(cells[2]) cells[2].textContent = 'RM1 / RM3';
+        if(cells[3]) cells[3].textContent = 'Harian';
+        if(cells[4]) cells[4].innerHTML = '<span class="badge gold">Kutipan Semasa</span>';
+    });
+
+    // 4. Betulkan info Blok & Bilik (Tukar Putera A kepada Aspura/Aspuri)
+    const noticeBilik = document.querySelector('#bilik .notice');
+    if(noticeBilik) {
+        noticeBilik.textContent = 'Maklumat Blok: Aspura (Lelaki - 58 pelajar) & Aspuri (Perempuan - 40 pelajar). Kapasiti: 100 katil setiap blok.';
+    }
+    
+    // 5. Kosongkan data disiplin dummy
+    const disiplinBody = document.querySelector('#disiplin tbody');
+    if(disiplinBody) {
+        disiplinBody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:15px; color:var(--muted)">Belum ada rekod disiplin. Sila rekod melalui butang "+ Rekod kes".</td></tr>';
+    }
+
+    console.log("✅ Data dummy telah dibersihkan!");
+}
+// Pastikan fungsi hantarAduan accessible dari HTML
+window.hantarAduan = async function() {
+  console.log('Butang Hantar Aduan diklik!');
+  
+  const pengadu = document.getElementById('aduanPengadu').value.trim();
+  const kategori = document.getElementById('aduanKategori').value;
+  const keutamaan = document.getElementById('aduanKeutamaan').value;
+  const lokasi = document.getElementById('aduanLokasi').value.trim();
+  const butiran = document.getElementById('aduanButiran').value.trim();
+  
+  // Validation
+  if (!pengadu || !lokasi || !butiran) {
+    alert('❌ Sila lengkapkan field wajib (Pengadu, Lokasi, Butiran)!');
+    return;
+  }
+  
+  console.log('Data aduan:', { pengadu, kategori, keutamaan, lokasi, butiran });
+  
+  try {
+    const payload = {
+      action: 'addAduan',
+      Pengadu: pengadu,
+      Kategori: kategori,
+      Keutamaan: keutamaan,
+      Lokasi_Kerosakan: lokasi,
+      Butiran_Kerosakan: butiran,
+      Gambar: ''
+    };
+    
+    console.log('Menghantar ke API:', API_URL);
+    
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type': 'text/plain'},
+      body: JSON.stringify(payload)
+    });
+    
+    alert('✅ Aduan berjaya dihantar!');
+    
+    // Tutup modal
+    document.getElementById('aduanModal').classList.remove('open');
+    
+    // Reset form
+    document.getElementById('aduanPengadu').value = '';
+    document.getElementById('aduanKategori').value = '';
+    document.getElementById('aduanKeutamaan').value = 'Sederhana';
+    document.getElementById('aduanLokasi').value = '';
+    document.getElementById('aduanButiran').value = '';
+    document.getElementById('aduanGambar').value = '';
+    
+    // Reload data
+    if (typeof loadAduan === 'function') {
+      loadAduan();
+    }
+    
+  } catch (error) {
+    console.error('Error:', error);
+    alert(`❌ Error: ${error.message}`);
+  }
+};
+
+console.log('✅ Fungsi hantarAduan sudah didaftarkan ke window');
+
+// Jalankan fungsi bila page load
+document.addEventListener("DOMContentLoaded", bersihkanSistem);
+// ============================================
+// FUNGSI ADUAN (TAMBAHAN YANG HILANG)
+// ============================================
+let semuaAduan = [];
+
+window.loadAduan = async function() {
+  console.log('🔄 loadAduan() dipanggil!');
+  const tbody = document.getElementById('aduanTableBody');
+  if (!tbody) return;
+  
+  tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px;">⏳ Memuatkan data...</td></tr>';
+  
+  try {
+    const result = await getData('getAduan');
+    console.log('📦 Result API Aduan:', result);
+    
+    if (!result.success) {
+      tbody.innerHTML = `<tr><td colspan="8" style="color:red;">❌ ${result.error}</td></tr>`;
+      return;
+    }
+    
+    semuaAduan = result.data || [];
+    
+    // Kemaskini statistik
+    document.getElementById('statAduanBaru').textContent = semuaAduan.filter(a => a.Status_Pembaikan === 'Baru').length;
+    document.getElementById('statAduanProses').textContent = semuaAduan.filter(a => a.Status_Pembaikan === 'Sedang Diperbaiki').length;
+    document.getElementById('statAduanSelesai').textContent = semuaAduan.filter(a => a.Status_Pembaikan === 'Selesai').length;
+    document.getElementById('statAduanTotal').textContent = semuaAduan.length;
+    
+    renderAduan(semuaAduan);
+    
+  } catch (error) {
+    console.error('❌ Error loadAduan:', error);
+    tbody.innerHTML = `<tr><td colspan="8" style="color:red;">❌ ${error.message}</td></tr>`;
+  }
+};
+
+function renderAduan(data) {
+  const tbody = document.getElementById('aduanTableBody');
+  
+  if (data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px; color:var(--muted);">Tiada aduan kerosakan</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = '';
+  const sorted = [...data].reverse();
+  
+  sorted.forEach(a => {
+    const statusClass = a.Status_Pembaikan === 'Selesai' ? 'green' : 
+                       a.Status_Pembaikan === 'Sedang Diperbaiki' ? 'gold' : 'red';
+    
+    // HANDLE PELBAGAI FORMAT TARIKH
+    let tarikh = '-';
+    if (a.Tarikh_Aduan) {
+      try {
+        // Cuba parse tarikh
+        let dateObj;
+        
+        // Jika tarikh dalam format string Malaysia (29/7/2026 7:43:00)
+        if (typeof a.Tarikh_Aduan === 'string' && a.Tarikh_Aduan.includes('/')) {
+          const parts = a.Tarikh_Aduan.split(' ');
+          const dateParts = parts[0].split('/');
+          const timeParts = parts[1] ? parts[1].split(':') : ['00','00'];
+          
+          // Format: DD/MM/YYYY
+          dateObj = new Date(
+            parseInt(dateParts[2]), // Year
+            parseInt(dateParts[1]) - 1, // Month (0-indexed)
+            parseInt(dateParts[0]), // Day
+            parseInt(timeParts[0]), // Hour
+            parseInt(timeParts[1]) // Minute
+          );
+        } else {
+          // Format standard atau ISO
+          dateObj = new Date(a.Tarikh_Aduan);
+        }
+        
+        // Format untuk paparan
+        tarikh = dateObj.toLocaleDateString('ms-MY', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+        
+      } catch (e) {
+        console.error('Error parse tarikh:', e, a.Tarikh_Aduan);
+        tarikh = a.Tarikh_Aduan || '-';
+      }
+    }
+    
+    tbody.innerHTML += `
+      <tr>
+        <td><strong>${a.ID_Aduan}</strong></td>
+        <td>${tarikh}</td>
+        <td>${a.Pengadu}</td>
+        <td>${a.Lokasi_Kerosakan}</td>
+        <td style="max-width:200px;">${a.Butiran_Kerosakan}</td>
+        <td>${a.Gambar ? '<span style="color:var(--green)">Ada</span>' : '-'}</td>
+        <td><span class="badge ${statusClass}">${a.Status_Pembaikan}</span></td>
+        <td>
+          ${a.Status_Pembaikan === 'Baru' ? 
+            `<button class="btn" onclick="prosesAduan('${a.ID_Aduan}')">Proses</button>` :
+            a.Status_Pembaikan === 'Sedang Diperbaiki' ?
+            `<button class="btn" onclick="selesaiAduan('${a.ID_Aduan}')">Selesai</button>` :
+            '<span style="color:var(--green)">✓</span>'}
+        </td>
+      </tr>
+    `;
+  });
+}
+
+window.prosesAduan = async function(id) {
+  await postData('updateStatusAduan', { ID_Aduan: id, Status_Pembaikan: 'Sedang Diperbaiki' });
+  alert('✅ Status dikemaskini: Sedang Diperbaiki');
+  loadAduan();
+};
+
+window.selesaiAduan = async function(id) {
+  await postData('updateStatusAduan', { ID_Aduan: id, Status_Pembaikan: 'Selesai' });
+  alert('✅ Aduan diselesaikan!');
+  loadAduan();
+};
+
+// ============================================
+// AUTOCOMPLETE PELAJAR - VERSI FINAL (BAIKI)
+// ============================================
+
+// 1. Pastikan variable ini diisytihar di scope global (window)
+window.semuaPelajarData = window.semuaPelajarData || [];
+
+// Load data pelajar bila page load
+document.addEventListener('DOMContentLoaded', async function() {
+  console.log('✅ Sistem Asrama loaded!');
+  
+  // Load pelajar untuk autocomplete
+  try {
+    const result = await getData('getPelajar');
+    if (result.success) {
+      window.semuaPelajarData = result.data || [];
+      console.log(`✅ Load ${window.semuaPelajarData.length} pelajar untuk autocomplete`);
+    }
+  } catch (error) {
+    console.error('❌ Error load pelajar:', error);
+  }
+  
+  // Panggil loadPelajar() jika fungsi ini wujud
+  if (typeof loadPelajar === 'function') {
+    loadPelajar();
+  }
+});
+
+// Fungsi cari pelajar
+function cariPelajarDisiplin() {
+  const input = document.getElementById('disiplinSearchPelajar');
+  const senaraiDiv = document.getElementById('disiplinSenaraiPelajar');
+  const query = input ? input.value.toLowerCase().trim() : '';
+  
+  console.log('🔍 Mencari pelajar:', query);
+  
+  // Check jika data sudah load
+  if (!window.semuaPelajarData || window.semuaPelajarData.length === 0) {
+    console.warn('⚠️ Data pelajar belum load. Cuba load semula...');
+    
+    // Cuba load data
+    getData('getPelajar').then(result => {
+      if (result.success) {
+        window.semuaPelajarData = result.data || [];
+        console.log(`✅ Load ${window.semuaPelajarData.length} pelajar`);
+        // Panggil semula fungsi search
+        cariPelajarDisiplin();
+      }
+    }).catch(error => {
+      console.error('❌ Error load pelajar:', error);
+      senaraiDiv.innerHTML = '<div style="padding:10px; color:var(--red); text-align:center;">Error load data</div>';
+      senaraiDiv.style.display = 'block';
+    });
+    
+    return;
+  }
+  
+  if (query.length < 2) {
+    senaraiDiv.style.display = 'none';
+    return;
+  }
+  
+  // Filter pelajar
+  const filtered = window.semuaPelajarData.filter(p => 
+    (p.nama && p.nama.toLowerCase().includes(query)) || 
+    (p.id && p.id.toLowerCase().includes(query))
+  ).slice(0, 10);
+  
+  console.log(`📋 Ditemui ${filtered.length} pelajar`);
+  
+  if (filtered.length === 0) {
+    senaraiDiv.innerHTML = '<div style="padding:10px; color:var(--muted); text-align:center;">Tiada pelajar dijumpai</div>';
+  } else {
+    senaraiDiv.innerHTML = filtered.map(p => {
+      const initials = p.nama ? p.nama.split(' ').slice(0,2).map(n => n[0]).join('') : '?';
+      const namaSelamat = p.nama ? p.nama.replace(/'/g, "\\'") : '';
+      return `
+        <div onclick="pilihPelajarDisiplin('${p.id}', '${namaSelamat}')" 
+             style="padding:10px; cursor:pointer; display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--line); background:white;">
+          <div style="width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--green-soft);color:var(--green);font-weight:800;font-size:11px;">${initials}</div>
+          <div style="flex:1;">
+            <div style="font-weight:700; font-size:12px;">${p.nama}</div>
+            <div style="font-size:11px; color:var(--muted);">${p.id} · ${p.kelas || ''}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+  
+  if (senaraiDiv) senaraiDiv.style.display = 'block';
+}
+
+function pilihPelajarDisiplin(id, nama) {
+  console.log('✅ Pilih pelajar:', id, nama);
+  const searchInput = document.getElementById('disiplinSearchPelajar');
+  const idInput = document.getElementById('disiplinPelajarId');
+  const namaInput = document.getElementById('disiplinPelajarNama');
+  const senaraiDiv = document.getElementById('disiplinSenaraiPelajar');
+  
+  if (searchInput) searchInput.value = nama;
+  if (idInput) idInput.value = id;
+  if (namaInput) namaInput.value = nama;
+  if (senaraiDiv) senaraiDiv.style.display = 'none';
+}
+
+// Tutup senarai bila klik luar
+document.addEventListener('click', function(e) {
+  const senaraiDiv = document.getElementById('disiplinSenaraiPelajar');
+  const searchInput = document.getElementById('disiplinSearchPelajar');
+  if (senaraiDiv && searchInput && !senaraiDiv.contains(e.target) && e.target !== searchInput) {
+    senaraiDiv.style.display = 'none';
+  }
+});
+// ============================================
+// MODUL KEHADIRAN - MINIMUM (FASA 1)
+// ============================================
+let semuaKehadiran = [];
+
+window.loadKehadiran = async function() {
+  console.log('🔄 loadKehadiran() dipanggil');
+  
+  const tbody = document.getElementById('kehadiranTableBody');
+  if (!tbody) return;
+  
+  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:var(--muted);">Belum ada rekod kehadiran</td></tr>';
+  
+  // Set statistik default
+  const statHadir = document.getElementById('statHadir');
+  const statTidakHadir = document.getElementById('statTidakHadir');
+  const statMC = document.getElementById('statMC');
+  const statTotal = document.getElementById('statKehadiranTotal');
+  
+  if (statHadir) statHadir.textContent = '0';
+  if (statTidakHadir) statTidakHadir.textContent = '0';
+  if (statMC) statMC.textContent = '0';
+  if (statTotal) statTotal.textContent = '0';
+};
+
+window.filterKehadiran = function() {
+  // Placeholder - akan dibangunkan kemudian
+  console.log('Filter kehadiran dipanggil');
+};
+// ============================================
+// PERBAIKI SIDE MENU - LENGKAP
+// ============================================
+
+// 1. Pastikan mobile menu berfungsi
+document.addEventListener('DOMContentLoaded', function() {
+  const mobileMenu = document.getElementById('mobileMenu');
+  const sidebar = document.getElementById('sidebar');
+  
+  if (mobileMenu && sidebar) {
+    // Buang semua event listener lama (jika ada)
+    const newMobileMenu = mobileMenu.cloneNode(true);
+    mobileMenu.parentNode.replaceChild(newMobileMenu, mobileMenu);
+    
+    // Tambah event listener baru
+    newMobileMenu.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      console.log('📱 Mobile menu diklik!');
+      sidebar.classList.toggle('open');
+    });
+    
+    console.log('✅ Mobile menu sudah diperbaiki');
+  }
+  
+  // 2. Pastikan semua menu button berfungsi
+  document.querySelectorAll('[data-screen]').forEach(button => {
+    const newButton = button.cloneNode(true);
+    button.parentNode.replaceChild(newButton, button);
+    
+    newButton.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const screenId = this.dataset.screen;
+      console.log(' Menu diklik:', screenId);
+      
+      if (typeof showScreen === 'function') {
+        showScreen(screenId);
+      } else {
+        console.error('❌ Fungsi showScreen tidak wujud!');
+      }
+    });
+  });
+  
+  console.log('✅ Semua menu button sudah diperbaiki');
+});
+
+// 3. Fungsi loadKehadiran minimum
+window.loadKehadiran = function() {
+  console.log(' loadKehadiran dipanggil');
+  
+  const tbody = document.getElementById('kehadiranTableBody');
+  if (tbody) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px; color:var(--muted);">Belum ada rekod kehadiran</td></tr>';
+  }
+  
+  // Set statistik ke 0
+  const stats = {
+    'statHadir': '0',
+    'statTidakHadir': '0',
+    'statMC': '0',
+    'statKehadiranTotal': '0'
+  };
+  
+  Object.keys(stats).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = stats[id];
+  });
+};
+
+window.filterKehadiran = function() {
+  console.log('🔍 Filter kehadiran');
+};
+// ============================================
+// EVENT LISTENER UNTUK MODAL KEHADIRAN
+// ============================================
+
+document.addEventListener('DOMContentLoaded', function() {
+  // Tambah event listener untuk butang "Rekod Kehadiran"
+  const btnKehadiran = document.querySelector('[data-modal="kehadiranModal"]');
+  const modal = document.getElementById('kehadiranModal');
+  
+  if (btnKehadiran && modal) {
+    btnKehadiran.addEventListener('click', function() {
+      console.log(' Modal kehadiran diklik!');
+      modal.classList.add('open');
+    });
+    
+    console.log('✅ Event listener modal kehadiran sudah didaftarkan');
+  } else {
+    console.error('❌ Butang atau modal kehadiran tidak dijumpai!');
+    console.log('btnKehadiran:', btnKehadiran);
+    console.log('modal:', modal);
+  }
+  
+  // Event listener untuk tutup modal (butang close & data-close)
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const modalBackdrop = this.closest('.modal-backdrop');
+      if (modalBackdrop) {
+        modalBackdrop.classList.remove('open');
+        console.log(' Modal ditutup');
+      }
+    });
+  });
+  
+  // Tutup modal bila klik luar
+  document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+    backdrop.addEventListener('click', function(e) {
+      if (e.target === this) {
+        this.classList.remove('open');
+        console.log(' Modal ditutup (klik luar)');
+      }
+    });
+  });
+});
+// ============================================
+// MODUL KEHADIRAN - PILIH KUMPULAN
+// ============================================
+let senaraiKehadiranSemasa = [];
+
+// Fungsi pilih kumpulan pelajar
+window.pilihKumpulanKehadiran = function(jenis) {
+  console.log(' Pilih kumpulan:', jenis);
+  
+  // Highlight button aktif
+  document.querySelectorAll('#kehadiranModal .btn.secondary').forEach(b => {
+    if (b.id && b.id.startsWith('btn')) {
+      b.style.background = '';
+      b.style.color = '';
+    }
+  });
+  
+  const activeBtn = document.getElementById('btn' + jenis.charAt(0).toUpperCase() + jenis.slice(1));
+  if (activeBtn) {
+    activeBtn.style.background = 'var(--green)';
+    activeBtn.style.color = 'white';
+  }
+  
+  // Pastikan data pelajar ada
+  if (!window.semuaPelajarData || window.semuaPelajarData.length === 0) {
+    alert('❌ Data pelajar belum load.');
+    return;
+  }
+  
+  let filtered = [];
+  
+  if (jenis === 'semua') {
+    filtered = window.semuaPelajarData;
+  } else if (jenis === 'aspura') {
+    filtered = window.semuaPelajarData.filter(p => p.asrama === 'ASPURA');
+  } else if (jenis === 'aspuri') {
+    filtered = window.semuaPelajarData.filter(p => p.asrama === 'ASPURI');
+  } else if (jenis === 'bilik') {
+    const bilik = document.getElementById('filterBilikKehadiran').value;
+    if (!bilik) {
+      alert('Sila pilih bilik terlebih dahulu');
+      return;
+    }
+    filtered = window.semuaPelajarData.filter(p => p.bilik === bilik);
+  }
+  
+  console.log(`📊 Ditemui ${filtered.length} pelajar`);
+  
+  senaraiKehadiranSemasa = filtered.map(p => ({
+    ID_Pelajar: p.id,
+    Nama_Pelajar: p.nama,
+    Asrama: p.asrama,
+    Bilik: p.bilik,
+    Status: 'Hadir',
+    Sebab: '-'
+  }));
+  
+  renderSenaraiKehadiran();
+};
+
+// Fungsi paparkan senarai pelajar untuk roll call
+function renderSenaraiKehadiran() {
+  const container = document.getElementById('kehadiranSenaraiPelajar');
+  
+  if (senaraiKehadiranSemasa.length === 0) {
+    container.innerHTML = '<div style="text-align:center; padding:20px; color:var(--muted);">Tiada pelajar dalam kumpulan ini</div>';
+    return;
+  }
+  
+  container.innerHTML = senaraiKehadiranSemasa.map((p, index) => {
+    const initials = p.Nama_Pelajar.split(' ').slice(0,2).map(n => n[0]).join('');
+    const badgeColor = p.Asrama === 'ASPURA' ? 'blue' : 'red';
+    
+    return `
+      <div style="display:flex; align-items:center; gap:10px; padding:8px; border-bottom:1px solid var(--line);">
+        <div style="width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--green-soft);color:var(--green);font-weight:800;font-size:11px;flex-shrink:0;">
+          ${initials}
+        </div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-weight:700; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.Nama_Pelajar}</div>
+          <div style="font-size:10px; color:var(--muted);">${p.ID_Pelajar} · <span class="badge ${badgeColor}" style="padding:2px 6px;">${p.Asrama}</span> · ${p.Bilik || '-'}</div>
+        </div>
+        <select onchange="updateStatusKehadiran(${index}, this.value)" style="padding:5px; border:1px solid var(--line); border-radius:4px; font-size:11px;">
+          <option value="Hadir" ${p.Status === 'Hadir' ? 'selected' : ''}>Hadir</option>
+          <option value="Tidak Hadir" ${p.Status === 'Tidak Hadir' ? 'selected' : ''}>Tidak Hadir</option>
+          <option value="MC/Sakit" ${p.Status === 'MC/Sakit' ? 'selected' : ''}>MC/Sakit</option>
+          <option value="Keluar Berizin" ${p.Status === 'Keluar Berizin' ? 'selected' : ''}>Keluar Berizin</option>
+        </select>
+        <input type="text" placeholder="Sebab (jika perlu)" value="${p.Sebab === '-' ? '' : p.Sebab}" 
+               onchange="updateSebabKehadiran(${index}, this.value)"
+               style="padding:5px; border:1px solid var(--line); border-radius:4px; font-size:11px; width:130px;">
+      </div>
+    `;
+  }).join('');
+}
+
+window.updateStatusKehadiran = function(index, status) {
+  senaraiKehadiranSemasa[index].Status = status;
+};
+
+window.updateSebabKehadiran = function(index, sebab) {
+  senaraiKehadiranSemasa[index].Sebab = sebab || '-';
+};
+
+window.tandaiSemuaKehadiran = function(status) {
+  senaraiKehadiranSemasa.forEach(p => {
+    p.Status = status;
+    p.Sebab = '-';
+  });
+  renderSenaraiKehadiran();
+};
+
+window.simpanKehadiranBatch = async function() {
+  // 1. Ambil data dari modal
+  const sesi = document.getElementById('kehadiranSesi').value;
+  const tujuan = document.getElementById('kehadiranTujuan').value.trim();
+  const dicatatOleh = document.getElementById('kehadiranWarden').value.trim();
+  
+  // 2. Validasi
+  if (!sesi) {
+    alert('❌ Sila pilih Sesi!');
+    return;
+  }
+  if (!tujuan) {
+    alert('❌ Sila isi Tujuan!');
+    return;
+  }
+  if (senaraiKehadiranSemasa.length === 0) {
+    alert('❌ Tiada pelajar dalam senarai. Sila pilih kumpulan terlebih dahulu!');
+    return;
+  }
+  
+  // 3. Bina data untuk dihantar
+  const dataList = senaraiKehadiranSemasa.map(p => ({
+    Sesi: sesi,
+    ID_Pelajar: p.ID_Pelajar,
+    Status_Kehadiran: p.Status,
+    Tujuan: tujuan,
+    Dicatat_Oleh: dicatatOleh
+  }));
+  
+  console.log(' Data untuk disimpan:', dataList);
+  console.log(`📊 Jumlah rekod: ${dataList.length}`);
+  
+  // 4. Hantar ke backend
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type': 'text/plain'},
+      body: JSON.stringify({
+        action: 'addKehadiranBatch',
+        dataList: dataList
+      })
+    });
+    
+    alert(`✅ Berjaya simpan ${dataList.length} rekod kehadiran!`);
+    
+    // 5. Tutup modal & reset
+    document.getElementById('kehadiranModal').classList.remove('open');
+    document.getElementById('kehadiranWarden').value = '';
+    document.getElementById('kehadiranTujuan').value = '';
+    senaraiKehadiranSemasa = [];
+    
+    // 6. Refresh jadual
+    loadKehadiran();
+    
+  } catch (error) {
+    console.error('❌ Error simpan kehadiran:', error);
+    alert(` Gagal simpan: ${error.message}`);
+  }
+};
+// ============================================
+// LOAD SENARAI BILIK UNTUK KEHADIRAN
+// ============================================
+window.loadSenaraiBilikKehadiran = async function() {
+  const select = document.getElementById('filterBilikKehadiran');
+  if (!select) return;
+  
+  // Pastikan data bilik ada
+  if (!window.semuaBilik || window.semuaBilik.length === 0) {
+    try {
+      const result = await getData('getBilik');
+      if (result.success) {
+        window.semuaBilik = result.data || [];
+        console.log(`✅ Load ${window.semuaBilik.length} bilik`);
+      }
+    } catch (error) {
+      console.error('❌ Error load bilik:', error);
+      return;
+    }
+  }
+  
+  // Isi dropdown bilik (hanya bilik aktif)
+  const bilikAktif = window.semuaBilik.filter(b => b.status !== 'Ditutup');
+  
+  select.innerHTML = '<option value="">-- Pilih Bilik --</option>';
+  bilikAktif.forEach(b => {
+    select.innerHTML += `<option value="${b.no_bilik}">${b.no_bilik} (${b.blok} · ${b.aras})</option>`;
+  });
+  
+  console.log(`✅ Senarai bilik sudah diisi (${bilikAktif.length} bilik)`);
+};
+
+// Panggil bila modal dibuka
+document.addEventListener('DOMContentLoaded', function() {
+  const btnKehadiran = document.querySelector('[data-modal="kehadiranModal"]');
+  const modal = document.getElementById('kehadiranModal');
+  
+  if (btnKehadiran && modal) {
+    btnKehadiran.addEventListener('click', function() {
+      console.log('📂 Modal kehadiran dibuka');
+      loadSenaraiBilikKehadiran(); // ← Load bilik bila modal dibuka
+      modal.classList.add('open');
+    });
+  }
+});
+// ============================================
+// MODUL BAYARAN - LENGKAP
+// ============================================
+
+window.loadBayaran = async function() {
+  console.log('🔄 loadBayaran() - VERSI FINAL');
+  
+  const tbody = document.getElementById('bayaranTableBody');
+  if (!tbody) return;
+  
+  tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px;">⏳ Memuatkan data...</td></tr>';
+  
+  try {
+    // Load data pelajar
+    const pelajarResult = await getData('getPelajar');
+    if (!pelajarResult.success) throw new Error('Gagal load pelajar');
+    
+    const semuaPelajar = pelajarResult.data || [];
+    console.log('✅ Pelajar loaded:', semuaPelajar.length);
+    
+    // Load data bayaran
+    const bayaranResult = await getData('getYuranMakan');
+    const semuaBayaran = bayaranResult.success ? bayaranResult.data : [];
+    console.log('✅ Bayaran loaded:', semuaBayaran.length);
+    
+    // Kira bayaran per pelajar
+    const bayaranPerPelajar = {};
+    let jumlahKutipan = 0;
+    
+    semuaBayaran.forEach(b => {
+      const idPelajar = String(b.ID_Pelajar || '').trim();
+      const jumlah = Number(b.Jumlah_Bayaran) || 0;
+      
+      console.log(`📊 Bayaran: ID=${idPelajar}, Jumlah=${jumlah}`);
+      
+      if (idPelajar && jumlah > 0) {
+        if (!bayaranPerPelajar[idPelajar]) bayaranPerPelajar[idPelajar] = 0;
+        bayaranPerPelajar[idPelajar] += jumlah;
+        jumlahKutipan += jumlah;
+      }
+    });
+    
+    console.log('💰 Jumlah kutipan:', jumlahKutipan);
+    console.log(' Bayaran per pelajar:', bayaranPerPelajar);
+    
+    // Kira statistik
+    let bayarPenuh = 0;
+    let belumBayar = 0;
+    let tertangguh = 0;
+    let jumlahTertangguh = 0;
+    
+    // Render jadual
+    tbody.innerHTML = '';
+    
+    semuaPelajar.forEach(p => {
+      const idPelajar = String(p.id || '').trim();
+      const kadarRaw = p.kadar_bayaran || p.Kadar_Bayaran || 0;
+      const kadar = String(kadarRaw).trim();
+      
+      let jumlahSetahun = 0;
+      if (kadar === '1' || kadar === 'RM1' || kadarRaw === 1) {
+        jumlahSetahun = 250;
+      } else if (kadar === '3' || kadar === 'RM3' || kadarRaw === 3) {
+        jumlahSetahun = 750;
+      }
+      
+      const sudahBayar = bayaranPerPelajar[idPelajar] || 0;
+      const baki = jumlahSetahun - sudahBayar;
+      
+      let status;
+      if (jumlahSetahun === 0) {
+        status = '<span class="badge gold">Kadar Tidak Ditetapkan</span>';
+      } else if (sudahBayar >= jumlahSetahun) {
+        status = '<span class="badge green">Selesai</span>';
+        bayarPenuh++;
+      } else if (sudahBayar > 0) {
+        status = '<span class="badge gold">Tertangguh</span>';
+        tertangguh++;
+        jumlahTertangguh += baki;
+      } else {
+        status = '<span class="badge red">Belum Bayar</span>';
+        belumBayar++;
+      }
+      
+      tbody.innerHTML += `
+        <tr>
+          <td><strong>${idPelajar}</strong></td>
+          <td>${p.nama}</td>
+          <td>RM${jumlahSetahun}</td>
+          <td>RM${sudahBayar}</td>
+          <td style="color:${baki > 0 ? 'var(--red)' : 'var(--green)'}">RM${baki}</td>
+          <td>${status}</td>
+        </tr>
+      `;
+    });
+    
+    // Update statistik
+    document.getElementById('statKutipan').textContent = 'RM' + jumlahKutipan;
+    document.getElementById('statTertangguh').textContent = 'RM' + jumlahTertangguh;
+    document.getElementById('statBayarPenuh').textContent = bayarPenuh;
+    document.getElementById('statBelumBayar').textContent = belumBayar;
+    
+    console.log('✅ Statistik - Kutipan: RM' + jumlahKutipan + ' | Penuh: ' + bayarPenuh + ' | Tertangguh: ' + tertangguh + ' | Belum: ' + belumBayar);
+    
+  } catch (error) {
+    console.error('❌ Error:', error);
+    tbody.innerHTML = '<tr><td colspan="6" style="color:red; padding:20px;">Error: ' + error.message + '</td></tr>';
+  }
+};
+
+window.cariBayaranIndividu = function() {
+  const input = document.getElementById('searchBayaran');
+  const idPelajar = input.value.trim();
+  
+  // Jika kosong, papar semula semua
+  if (!idPelajar) {
+    document.getElementById('paparanUmum').style.display = 'block';
+    document.getElementById('paparanIndividu').style.display = 'none';
+    return;
+  }
+  
+  console.log(' Cari pelajar:', idPelajar);
+  
+  // Cari dalam data yang sudah diload
+  const semuaPelajar = window.semuaPelajarData || [];
+  const pelajar = semuaPelajar.find(p => String(p.id).trim() === idPelajar);
+  
+  if (!pelajar) {
+    alert('❌ Pelajar tidak dijumpai');
+    return;
+  }
+  
+  // Kira bayaran pelajar ini
+  const kadarRaw = pelajar.kadar_bayaran || pelajar.Kadar_Bayaran || 0;
+  const kadar = String(kadarRaw).trim();
+  
+  let jumlahSetahun = 0;
+  if (kadar === '1' || kadar === 'RM1' || kadarRaw === 1) jumlahSetahun = 250;
+  else if (kadar === '3' || kadar === 'RM3' || kadarRaw === 3) jumlahSetahun = 750;
+  
+  // Ambil data bayaran dari jadual yang sudah dipaparkan
+  const rows = document.querySelectorAll('#bayaranTableBody tr');
+  let sudahBayar = 0;
+  
+  rows.forEach(row => {
+    const cells = row.querySelectorAll('td');
+    if (cells.length >= 4) {
+      const rowId = cells[0].textContent.trim();
+      if (rowId === idPelajar) {
+        const bayarText = cells[3].textContent.replace('RM', '');
+        sudahBayar = parseFloat(bayarText) || 0;
+      }
+    }
+  });
+  
+  const baki = jumlahSetahun - sudahBayar;
+  const status = sudahBayar >= jumlahSetahun ? 'Selesai' : sudahBayar > 0 ? 'Tertangguh' : 'Belum Bayar';
+  const statusClass = status === 'Selesai' ? 'green' : status === 'Tertangguh' ? 'gold' : 'red';
+  
+  const html = `
+    <div class="panel" style="margin-bottom:20px;">
+      <div class="panel-head">
+        <h3>Maklumat Pelajar</h3>
+      </div>
+      <div class="panel-body">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+          <div>
+            <div style="font-size:11px; color:var(--muted);">ID Pelajar</div>
+            <div style="font-weight:700;">${pelajar.id}</div>
+          </div>
+          <div>
+            <div style="font-size:11px; color:var(--muted);">Nama</div>
+            <div style="font-weight:700;">${pelajar.nama}</div>
+          </div>
+          <div>
+            <div style="font-size:11px; color:var(--muted);">Kelas</div>
+            <div style="font-weight:700;">${pelajar.kelas || '-'}</div>
+          </div>
+          <div>
+            <div style="font-size:11px; color:var(--muted);">Kadar Bayaran</div>
+            <div style="font-weight:700;">RM${jumlahSetahun}/tahun</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="stats">
+      <div class="stat">
+        <span>Jumlah Setahun</span>
+        <strong>RM${jumlahSetahun}</strong>
+      </div>
+      <div class="stat">
+        <span>Sudah Bayar</span>
+        <strong style="color:var(--green)">RM${sudahBayar}</strong>
+      </div>
+      <div class="stat">
+        <span>Baki</span>
+        <strong style="color:var(--red)">RM${baki}</strong>
+      </div>
+      <div class="stat">
+        <span>Status</span>
+        <strong><span class="badge ${statusClass}">${status}</span></strong>
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('maklumatIndividu').innerHTML = html;
+  document.getElementById('paparanUmum').style.display = 'none';
+  document.getElementById('paparanIndividu').style.display = 'block';
+};
+window.carianBayaran = function() {
+  const id = document.getElementById('searchBayaran').value.trim();
+  if (id) {
+    window.cariBayaranIndividu();
+  }
+};
+
+window.kembaliKePaparanUmum = function() {
+  document.getElementById('paparanUmum').style.display = 'block';
+  document.getElementById('paparanIndividu').style.display = 'none';
+  document.getElementById('searchBayaran').value = '';
+};
+
+window.simpanBayaran = async function() {
+  const idPelajar = document.getElementById('bayaranIdPelajar').value.trim();
+  const jumlahInput = document.getElementById('bayaranJumlah').value;
+  const kaedah = document.getElementById('bayaranKaedah').value;
+  const resit = document.getElementById('bayaranResit').value.trim();
+  const diterima = document.getElementById('bayaranDiterima').value.trim();
+  
+  // Paksa tukar kepada nombor
+  const jumlah = parseFloat(jumlahInput) || 0;
+  
+  console.log('📊 Data untuk dihantar:', {
+    ID_Pelajar: idPelajar,
+    Jumlah_Bayar: jumlah,
+    Kaedah_Bayaran: kaedah,
+    Resit_No: resit,
+    Diterima_Oleh: diterima
+  });
+  
+  if (!idPelajar || jumlah <= 0 || !diterima) {
+    alert('❌ Sila lengkapkan field wajib!');
+    return;
+  }
+  
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type': 'text/plain'},
+      body: JSON.stringify({
+        action: 'addYuranMakan',
+        ID_Pelajar: idPelajar,
+        Jumlah_Bayar: jumlah,
+        Kaedah_Bayaran: kaedah,
+        Resit_No: resit,
+        Diterima_Oleh: diterima
+      })
+    });
+    
+    alert('✅ Bayaran RM' + jumlah + ' berjaya direkod!');
+    document.getElementById('bayaranModal').classList.remove('open');
+    
+    // Reset form
+    document.getElementById('bayaranIdPelajar').value = '';
+    document.getElementById('bayaranJumlah').value = '';
+    document.getElementById('bayaranKaedah').value = 'Tunai';
+    document.getElementById('bayaranResit').value = '';
+    document.getElementById('bayaranDiterima').value = '';
+    
+    loadBayaran();
+    
+  } catch (error) {
+    console.error('Error:', error);
+    alert('❌ Gagal: ' + error.message);
+  }
+};
+
+window.semakKadarPelajar = async function() {
+  const idPelajar = document.getElementById('bayaranIdPelajar').value.trim();
+  const divKadar = document.getElementById('maklumatKadar');
+  
+  if (!idPelajar || !window.semuaPelajarData || window.semuaPelajarData.length === 0) {
+    divKadar.innerHTML = '';
+    return;
+  }
+  
+  const pelajar = window.semuaPelajarData.find(p => p.id === idPelajar);
+  if (pelajar) {
+    const kadar = pelajar.Kadar_Bayaran || 'Tidak ditetapkan';
+    let jumlah = 0;
+    if (kadar === 'RM1') jumlah = 250;
+    else if (kadar === 'RM3') jumlah = 750;
+    
+    divKadar.innerHTML = `Nama: <strong>${pelajar.nama}</strong> | Kadar: <strong>${kadar}</strong> (Total setahun: <strong>RM${jumlah}</strong>)`;
+  } else {
+    divKadar.innerHTML = '<span style="color:var(--red)">Pelajar tidak dijumpai</span>';
+  }
+};
+// Event listener untuk buka modal bayaran
+document.addEventListener('DOMContentLoaded', function() {
+  const btnBayaran = document.querySelector('[data-modal="bayaranModal"]');
+  const modal = document.getElementById('bayaranModal');
+  
+  if (btnBayaran && modal) {
+    // Clone untuk buang event listener lama (jika ada)
+    const newBtn = btnBayaran.cloneNode(true);
+    btnBayaran.parentNode.replaceChild(newBtn, btnBayaran);
+    
+    newBtn.addEventListener('click', function() {
+      console.log(' Modal bayaran dibuka');
+      modal.classList.add('open');
+    });
+    
+    console.log('✅ Event listener modal bayaran sudah didaftarkan');
+  }
+  
+  // Event listener untuk tutup modal
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    const newBtn = btn.cloneNode(true);
+    btn.parentNode.replaceChild(newBtn, btn);
+    
+    newBtn.addEventListener('click', function() {
+      const modalBackdrop = this.closest('.modal-backdrop');
+      if (modalBackdrop) {
+        modalBackdrop.classList.remove('open');
+        console.log(' Modal ditutup');
+      }
+    });
+  });
+  
+  // Tutup modal bila klik luar
+  document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+    backdrop.addEventListener('click', function(e) {
+      if (e.target === this) {
+        this.classList.remove('open');
+        console.log(' Modal ditutup (klik luar)');
+      }
+    });
+  });
+});
+
+// Paksa loadBayaran dipanggil bila menu Bayaran diklik
+document.addEventListener('click', function(e) {
+  // Check jika menu Bayaran diklik
+  const btnBayaran = e.target.closest('[data-screen="bayaran"]');
+  if (btnBayaran) {
+    setTimeout(function() {
+      console.log('📞 Auto-panggil loadBayaran selepas klik menu');
+      if (typeof window.loadBayaran === 'function') {
+        window.loadBayaran();
+      }
+    }, 500);
+  }
+  
+  // Check jika butang Refresh diklik
+  const btnRefresh = e.target.closest('[onclick*="loadBayaran"]');
+  if (btnRefresh) {
+    e.preventDefault();
+    console.log('🔄 Butang Refresh diklik (intercept)');
+    if (typeof window.loadBayaran === 'function') {
+      window.loadBayaran();
+    }
+  }
+});
+// PAKSA loadBayaran BERFUNGSI
+(function() {
+  'use strict';
+  
+  // 1. Pastikan fungsi loadBayaran wujud
+  if (typeof window.loadBayaran !== 'function') {
+    console.error('❌ loadBayaran tidak wujud!');
+    return;
+  }
+  
+  // 2. Auto-load bila menu Bayaran diklik
+  const originalShowScreen = window.showScreen;
+  window.showScreen = function(id) {
+    if (originalShowScreen) originalShowScreen(id);
+    
+    if (id === 'bayaran') {
+      setTimeout(function() {
+        console.log('📞 Auto-load Bayaran');
+        window.loadBayaran();
+      }, 100);
+    }
+  };
+  
+  // 3. Fix butang Refresh
+  setTimeout(function() {
+    const btnRefresh = document.querySelector('button[onclick*="loadBayaran"]');
+    if (btnRefresh) {
+      btnRefresh.onclick = function() {
+        console.log('🔄 Refresh diklik');
+        window.loadBayaran();
+      };
+    }
+  }, 500);
+  
+  console.log('✅ Sistem Bayaran sudah diperbaiki');
+})();
+// FIX STATISTIK & BUTANG REFRESH
+(function() {
+  'use strict';
+  
+  // 1. Override loadBayaran untuk update statistik
+  const originalLoadBayaran = window.loadBayaran;
+  window.loadBayaran = async function() {
+    console.log('🔄 loadBayaran dipanggil (override)');
+    
+    try {
+      // Load data bayaran
+      const bayaranResult = await getData('getYuranMakan');
+      const semuaBayaran = bayaranResult.success ? bayaranResult.data : [];
+      
+      console.log('Bayaran loaded:', semuaBayaran.length);
+      
+      // Kira statistik
+      let jumlahKutipan = 0;
+      // Kira bayaran per pelajar
+		const bayaranPerPelajar = {};
+		console.log('Memproses bayaran...');
+
+		semuaBayaran.forEach((b, index) => {
+		  const idPelajar = String(b.ID_Pelajar || '').trim();
+		  let jumlah = 0;
+		  
+		  // Cuba pelbagai cara untuk baca Jumlah_Bayar
+		  if (b.Jumlah_Bayar !== undefined && b.Jumlah_Bayar !== null) {
+			jumlah = parseFloat(b.Jumlah_Bayar);
+			if (isNaN(jumlah)) {
+			  jumlah = Number(String(b.Jumlah_Bayar).replace(/[^0-9.]/g, ''));
+			}
+			if (isNaN(jumlah)) {
+			  jumlah = 0;
+			}
+		  }
+		  
+		  console.log(`Bayaran ${index + 1}: ID=${idPelajar}, Jumlah=${jumlah}, Data asal=`, b);
+		  
+		  if (idPelajar) {
+			if (!bayaranPerPelajar[idPelajar]) bayaranPerPelajar[idPelajar] = 0;
+			bayaranPerPelajar[idPelajar] += jumlah;
+		  }
+		});
+
+		console.log('Bayaran per pelajar (selepas kira):', bayaranPerPelajar);
+      
+      console.log('Jumlah kutipan:', jumlahKutipan);
+      console.log('Bayaran per pelajar:', bayaranPerPelajar);
+      
+      // Update statistik
+      const elKutipan = document.getElementById('statKutipan');
+      const elTertangguh = document.getElementById('statTertangguh');
+      const elBayarPenuh = document.getElementById('statBayarPenuh');
+      const elBelumBayar = document.getElementById('statBelumBayar');
+      
+      if (elKutipan) elKutipan.textContent = 'RM' + jumlahKutipan;
+      if (elTertangguh) elTertangguh.textContent = 'RM0'; // Akan dikira kemudian
+      if (elBayarPenuh) elBayarPenuh.textContent = Object.keys(bayaranPerPelajar).length;
+      if (elBelumBayar) elBelumBayar.textContent = '0';
+      
+      // Panggil fungsi asal untuk render jadual
+      if (originalLoadBayaran) {
+        await originalLoadBayaran();
+      }
+      
+    } catch (error) {
+      console.error('Error:', error);
+    }
+  };
+  
+  // 2. Fix butang Refresh
+  setTimeout(function() {
+    const btnRefresh = document.querySelector('button[onclick*="loadBayaran"]');
+    if (btnRefresh) {
+      btnRefresh.onclick = function(e) {
+        e.preventDefault();
+        console.log('🔄 Refresh diklik (fixed)');
+        window.loadBayaran();
+      };
+      console.log('✅ Butang Refresh sudah diperbaiki');
+    }
+  }, 1000);
+  
+  console.log('✅ Sistem statistik sudah diperbaiki');
+})();
+
+  </script>
+</body>
+</html>
